@@ -8182,6 +8182,65 @@ class o2_inspector {
         }
 
 
+    /**
+     * Reads the application menu and returns, for each program called by a menu item,
+     * all the paths that lead to it, in the form:
+     *
+     * (prg-name =>
+     *    (n =>
+     *       (label of the root menu, ..., label of the parent menu, label of the item)))
+     *
+     * @return array
+     */
+    static function get_app_menu_paths() {
+
+        $app  = $_SESSION['o2_app'];
+        $code = file_get_contents($app->dir_progs->element($app->file_menu));
+        // ____________________________________________________ Step 1: read the items ___
+        // Every item is a line like:
+        //     o2def::menu_item("parent", "type", "name", "label", "prg", ...);
+        // The regex takes the first five quoted arguments. Each match becomes an array:
+        // (whole text, parent, type, name, label, prg). Type is M = menu, P = program,
+        // S = separator.
+        $item_regex = '/o2def::menu_item\("([^"]*)",\s*"([^"]*)",\s*"([^"]*)",'.
+                      '\s*"([^"]*)",\s*"([^"]*)"/';
+        preg_match_all($item_regex, $code, $items, PREG_SET_ORDER);
+        // ________________________________________________ Step 2: index of the menus ___
+        // name of the menu => its parent and its label
+        $menus = array();
+        foreach ($items as $item) {
+            list(, $parent, $type, $name, $label) = $item;
+            if ($type == 'M') {
+                $menus[$name] = array('parent' => $parent, 'label' => $label);
+                }
+            }
+        // _______________________________________ Step 3: path of every program item ___
+        // Start from the label of the item and go up one menu at a time, adding each
+        // label in front, until there is no parent menu. $visited avoids an endless loop
+        // if the definition has menus that are parents of each other. If the parent is
+        // not a menu (e.g. a separator, a definition error) the path stays the label
+        // alone.
+        $paths = array();
+        foreach ($items as $item) {
+            list(, $parent, $type, $name, $label, $prg) = $item;
+            if ($type != 'P') {
+                continue;
+                }
+            $path    = array($label);
+            $visited = array();
+            while (isset($menus[$parent]) && !isset($visited[$parent])) {
+                $visited[$parent] = true;
+                array_unshift($path, $menus[$parent]['label']);
+                $parent = $menus[$parent]['parent'];
+                }
+            // A program can be in several menu items: all the paths are kept
+            $paths[$prg][] = $path;
+            }
+        return $paths;
+
+        }
+
+
     static function get_app_tabs() {
 
         $app  = $_SESSION['o2_app'];
@@ -8852,6 +8911,111 @@ class o2_inspector {
                 }
             }
         return $ret;
+
+        }
+
+
+    /**
+     * Reads all forms of the program (declaration from the .prg, properties from the
+     * .prf) and returns a list in the form:
+     *
+     * (form =>
+     *    (linkto:        link-to name,
+     *     menu_behavior: TRUE if the form behaves as a menu, else FALSE,
+     *     vis_cond:      visibility condition: array('exp' => N) if expression N, TRUE
+     *                    if always visible,
+     *     url:           URL or FALSE,
+     *     props:         (property => value)
+     *    )
+     *   )
+     *
+     * A property value is: the text if written between quotes, the number if it is a
+     * number, array('exp' => N) if it is a call to expression N, else the raw text.
+     *
+     * @param  string $prf_path
+     * @see get_prg_ctrls()
+     * @return array
+     */
+    static function get_prg_forms($prf_path) {
+
+        $forms    = array();
+        $prg_path = substr($prf_path, 0, -1)."g";
+        // ________________________________________ Step 1: forms declared in the .prg ___
+        // Every form is a line like:
+        //     o2def::form("name", "linkto", false, "visibility", url);
+        // The last two arguments can be missing.
+        if (file_exists($prg_path)) {
+            $prg_code = file_get_contents($prg_path);
+            preg_match_all('/o2def::form\((.*?)\);/', $prg_code, $declarations);
+            foreach ($declarations[1] as $arguments_text) {
+                // Split the arguments (commas inside quotes do not split) and remove
+                // the spaces and the quotes around each one
+                $args = array();
+                foreach (str_getcsv($arguments_text) as $argument) {
+                    $args[] = trim(trim($argument), '"\'');
+                    }
+                // Missing arguments get their default
+                $name          = $args[0];
+                $linkto        = (isset($args[1]) ? $args[1] : '');
+                $menu_behavior = (isset($args[2]) ? $args[2] : 'false');
+                $vis_cond      = (isset($args[3]) ? $args[3] : 'true');
+                $url           = (isset($args[4]) ? $args[4] : 'false');
+                // Visibility: "true" means always visible; a call to an expression of the
+                // program (e.g. prg_exp_4()) becomes array('exp' => 4)
+                if (strtolower($vis_cond) == 'true') {
+                    $vis_cond = true;
+                    }
+                elseif (preg_match('/^\w+_exp_(\d+)\(\)$/', $vis_cond, $found)) {
+                    $vis_cond = array('exp' => (int)$found[1]);
+                    }
+                // URL: the word false means no URL
+                if (strtolower($url) == 'false') {
+                    $url = false;
+                    }
+                $forms[$name] = array('linkto'        => $linkto,
+                                      'menu_behavior' => (strtolower($menu_behavior) == 'true'),
+                                      'vis_cond'      => $vis_cond,
+                                      'url'           => $url,
+                                      'props'         => array());
+                }
+            }
+        // ______________________________________ Step 2: properties from the .prf ___
+        // JXOB writes one property per line, like:
+        //     $form_agenti_1->titolo("Scelta Agenti");
+        // The regex gives: (whole line, form name, property name, argument).
+        // The lines that define the controls (ctrldef) are not form properties.
+        if ($forms && file_exists($prf_path)) {
+            $prf_lines = explode("\n", file_get_contents($prf_path));
+            foreach ($prf_lines as $line) {
+                if (!preg_match('/^\s*\$form_(\w+)->(\w+)\((.*)\);\s*$/', $line, $found)) {
+                    continue;
+                    }
+                list(, $form_name, $property, $argument) = $found;
+                if ($property == 'ctrldef' || !isset($forms[$form_name])) {
+                    continue;
+                    }
+                // Value of the property, by how the argument is written
+                $argument = trim($argument);
+                if (preg_match('/^(["\'])(.*)\1$/', $argument, $found)) {
+                    // text between quotes: the text
+                    $value = $found[2];
+                    }
+                elseif (preg_match('/^\w+_exp_(\d+)\(\)$/', $argument, $found)) {
+                    // call to an expression of the program: its number
+                    $value = array('exp' => (int)$found[1]);
+                    }
+                elseif (is_numeric($argument)) {
+                    // number
+                    $value = $argument + 0;
+                    }
+                else {
+                    // anything else: as written
+                    $value = $argument;
+                    }
+                $forms[$form_name]['props'][$property] = $value;
+                }
+            }
+        return $forms;
 
         }
 
