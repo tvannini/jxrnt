@@ -125,7 +125,8 @@ var o2jse = {
     maximizedWin    : false,       /* Maximized active form name for browser win resize */
     winResizing     : false,       /* Resizing event on browser window                  */
     closeLogout     : true,        /* Executing logout on browser window close          */
-    closeWait       : false        /* Waiting for keyboard to close page (see init)     */
+    closeWait       : false,       /* Waiting for keyboard to close page (see init)     */
+    ai              : false        /* If AI features are enabled for application        */
 
     };
 
@@ -801,6 +802,17 @@ o2jse.conf.setFastMsgTime = function(timeOut) {
 o2jse.conf.doc = function() {
 
     o2jse.doc = true;
+
+    };
+
+
+/**
+ * Enables the AI features for application
+ *
+ */
+o2jse.conf.ai = function() {
+
+    o2jse.ai = true;
 
     };
 

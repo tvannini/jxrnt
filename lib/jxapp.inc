@@ -203,6 +203,7 @@ class o2_app {
     public $error_handler   = false;   /* Function name for custom error handling       */
     public $custom_response = false;   /* FALSE or buffer length for custom output      */
     public $prepared_stmts  = true;    /* Enables use of prepared statements in views   */
+    public $ai_caller       = false;   /* Program that calls the AI (LLM)               */
     /**
      * @var o2_ctrl_listcombo
      */
@@ -1843,6 +1844,9 @@ class o2_app {
         if (isset($conf['user_area_prg'])) {
             $this->prg_user_area = ($conf['user_area_prg'] ?
                                     $conf['user_area_prg'] : false);
+            }
+        if (isset($conf['ai_caller'])) {
+            $this->ai_caller = ($conf['ai_caller'] ? $conf['ai_caller'] : false);
             }
         if (isset($conf['db_as_service'])) {
             $this->db_as_service = $conf['db_as_service'];

@@ -1,0 +1,287 @@
+<?php
+
+function jxnlq_table_labels§§prg§_§var_def($task_prg§_§var) {
+	$task_prg§_§var->righe_vis = 1;
+	$task_prg§_§var->definisci("labels", "_o2structure");
+	$task_prg§_§var->definisci("prgs", "_o2structure");
+		}
+
+function jxnlq_table_labels§§do_act($o2exe) {
+	$o2exe->s(1) && True && o2act::set("prg§_§var", "prgs", jxnlq_table_labels_exp_1()) && $o2exe->e();
+	$o2exe->s(2) && True && o2act::set("prg§_§var", "labels", jxnlq_table_labels_exp_2()) && $o2exe->e();
+	$o2exe->s(3) && True && o2act::ret(1, jxnlq_table_labels_exp_3()) && $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_table_labels_exp_1() {
+	/* For every program of the application: the main tables of its views and the words
+	   that describe it. Result:
+	     program name => array('tables' => list of table names (lowercase),
+	                           'words'  => array(source => list of words))
+	   The sources of the words are: 'name' (program name), 'view' (view names),
+	   'form' (form titles) and 'menu' (labels of the menu paths that lead to the program). */
+
+	/* ____________________________________ Step 1: data needed for all the programs ___
+	   $prg_files:  program name => path of its .prf file
+	   $menu_paths: program name => list of its paths in the menu (each path is a list of labels) */
+	$prg_files  = o2_inspector::get_app_prgs();
+	$menu_paths = o2_inspector::get_app_menu_paths();
+
+	/* Words that say nothing about a table (articles, prepositions, technical words).
+	   The list becomes an array with the word as key, to check a word quickly. */
+	$stop_text  = 'della delle dello degli del dei con per tra fra una uno gli che non nel nei nella sono come dal dalla dalle dai sul sulla agli alla alle tmp std prg var act com dati dato';
+	$stop_words = array_flip(explode(' ', $stop_text));
+
+	$r = array();
+	foreach ($prg_files as $prg_name => $prf_path) {
+		$prf_code = file_get_contents($prf_path);
+
+		/* _____ Step 2: choice views, the ones that only fill a list of values (combo...) ___
+		   get_prg_ctrls gives, for each control of each form, 'L' = the view used by
+		   o2_view2list() (false if the control does not use it). Those views are not
+		   the "real" subject of the program, so they are ignored below. */
+		$choice_views = array();
+		$forms_ctrls  = o2_inspector::get_prg_ctrls($prf_code);
+		foreach ($forms_ctrls as $form_ctrls) {
+			foreach ($form_ctrls as $ctrl) {
+				if ($ctrl['L']) {
+					$choice_views[$ctrl['L']] = true;
+					}
+				}
+			}
+
+		/* ________________ Step 3: tables that are MAIN table of a (not choice) view ___
+		   get_prg_tabs gives: table => view => alias => array('main' => true/false, ...)
+		   ('main' is false for the tables joined as link). */
+		$tables = array();
+		$tabs   = o2_inspector::get_prg_tabs($prf_code);
+		foreach ($tabs as $tab_name => $tab_views) {
+			foreach ($tab_views as $view_name => $tab_aliases) {
+				if (isset($choice_views[$view_name])) {
+					continue;
+					}
+				foreach ($tab_aliases as $tab) {
+					if ($tab['main']) {
+						$tables[strtolower($tab_name)] = true;
+						}
+					}
+				}
+			}
+		/* A program without main tables has nothing to say about any table */
+		if (count($tables) == 0) {
+			continue;
+			}
+
+		/* ____________________________________________ Step 4: the texts of the program ___
+		   View names (without the choice views) */
+		$view_names = array();
+		$prg_views  = o2_inspector::get_prg_views($prf_path);
+		foreach (array_keys($prg_views) as $view_name) {
+			if (!isset($choice_views[$view_name])) {
+				$view_names[] = $view_name;
+				}
+			}
+		/* Form titles: the property 'titolo' of every form, only if it is a text */
+		$form_titles = array();
+		$forms       = o2_inspector::get_prg_forms($prf_path);
+		foreach ($forms as $form) {
+			if (isset($form['props']['titolo']) && is_string($form['props']['titolo'])) {
+				$form_titles[] = $form['props']['titolo'];
+				}
+			}
+		/* Menu: every label of every path (the program can be in more than one menu item) */
+		$menu_labels = array();
+		if (isset($menu_paths[$prg_name])) {
+			foreach ($menu_paths[$prg_name] as $path) {
+				foreach ($path as $label) {
+					$menu_labels[] = $label;
+					}
+				}
+			}
+		$texts = array('name' => $prg_name,
+		               'view' => implode(' ', $view_names),
+		               'form' => implode(' ', $form_titles),
+		               'menu' => implode(' ', $menu_labels));
+
+		/* ____________________________ Step 5: from each text to the list of its words ___
+		   The text is brought to plain letters (accents removed, see below), lowercased
+		   and cut at every character that is not a-z. Words shorter than 3
+		   letters and the stop words are discarded; a word is kept once per text. */
+		$words = array();
+		foreach ($texts as $source => $text) {
+			$words[$source] = array();
+			/* accented letters (Windows-1252: a-grave E0, e-grave E8, e-acute E9, i-grave EC, o-grave F2,
+			   u-grave F9, and the capitals C0 C8 C9 CC D2 D9) replaced by the plain letter BEFORE cutting:
+			   the words of the labels are lowercase and only a-z, so the forms with and without accent of a word
+			   are the same word and every program that reads the labels gets them already normalized */
+			$plain = strtr($text, "\xE0\xE8\xE9\xEC\xF2\xF9\xC0\xC8\xC9\xCC\xD2\xD9", 'aeeiouaeeiou');
+			$pieces = preg_split('/[^a-z]+/', strtolower($plain));
+			foreach ($pieces as $piece) {
+				if (strlen($piece) < 3) {
+					continue;
+					}
+				if (isset($stop_words[$piece])) {
+					continue;
+					}
+				$words[$source][$piece] = true;
+				}
+			$words[$source] = array_keys($words[$source]);
+			}
+
+		$r[$prg_name] = array('tables' => array_keys($tables), 'words' => $words);
+		}
+return ($r);
+	} //|o2_fine_exp|
+
+function jxnlq_table_labels_exp_2() {
+	/* Label of every table: the 5 words that describe it best.
+	   Result: table name (lowercase) => list of (up to) 5 words, the best first.
+	   A word scores more when many programs that use the table have it, when it comes
+	   from a source that counts more, and when few other tables have it (a word that
+	   every table has says nothing). */
+	$prgs = o2val('prg§_§var','prgs');
+
+	/* How much each source counts: menu path and form titles say what the table is for;
+	   program and view names are weaker. */
+	$weights = array('menu' => 3, 'form' => 3, 'name' => 1, 'view' => 1);
+
+	/* A program that uses many tables as main table says little about each one (an
+	   importer uses 10-23). Up to $limit tables the program counts fully; with n tables
+	   its weight is ($limit / n) squared. */
+	$limit = 6;
+
+	/* ______________________ Step 1: for each table, the programs that use it as main ___ */
+	$table_prgs = array();
+	foreach ($prgs as $prg_name => $info) {
+		foreach ($info['tables'] as $table) {
+			$table_prgs[$table][] = $prg_name;
+			}
+		}
+	$tables_count = count($table_prgs);
+
+	/* ____________________ Step 2: how much each word weighs in each table and source ___
+	   $table_words: table => source => word => sum of the weights of the programs
+	                 that have the word in that source */
+	$table_words = array();
+	foreach ($table_prgs as $table => $prg_names) {
+		foreach ($prg_names as $prg_name) {
+			$prg_tables_count = count($prgs[$prg_name]['tables']);
+			$ratio            = min(1, $limit / $prg_tables_count);
+			$prg_weight       = $ratio * $ratio;
+			foreach ($weights as $source => $source_weight) {
+				foreach ($prgs[$prg_name]['words'][$source] as $word) {
+					if (!isset($table_words[$table][$source][$word])) {
+						$table_words[$table][$source][$word] = 0;
+						}
+					$table_words[$table][$source][$word] += $prg_weight;
+					}
+				}
+			}
+		}
+
+	/* _________________ Step 3: in how many tables each word appears, per source ___
+	   $tables_with_word: source => word => number of tables that have the word */
+	$tables_with_word = array();
+	foreach ($table_words as $table => $sources) {
+		foreach ($sources as $source => $words) {
+			foreach (array_keys($words) as $word) {
+				if (!isset($tables_with_word[$source][$word])) {
+					$tables_with_word[$source][$word] = 0;
+					}
+				$tables_with_word[$source][$word] += 1;
+				}
+			}
+		}
+
+	/* ______________________________ Step 4: score of every word in every table ___
+	   $scores_of: table => word => score (all the words, no cut yet) */
+	$scores_of = array();
+	foreach ($table_words as $table => $sources) {
+		$scores = array();
+		foreach ($sources as $source => $words) {
+			foreach ($words as $word => $weight_sum) {
+				/* log(all tables / tables with the word): 0 if every table has it */
+				$rarity = log($tables_count / $tables_with_word[$source][$word]);
+				$points = $weights[$source] * $weight_sum * $rarity;
+				if (!isset($scores[$word])) {
+					$scores[$word] = 0;
+					}
+				$scores[$word] += $points;
+				}
+			}
+		arsort($scores);
+		$scores_of[$table] = $scores;
+		}
+
+	/* ____________ Step 5: one base form for the forms of the same word, in ALL the tables ___
+	   Two words are the same word when, after a common beginning of at least 4 letters, each
+	   has at most 2 letters left (documento / documenti, scadenza / scadenze; costi / conti
+	   and carte / carb are different). The base form of a group is the form with the highest
+	   total score in all the tables (with equal totals the first met); the question will be
+	   compared with the base forms only, so every table that has any form is found.
+	   $total: word => sum of its scores in all the tables
+	   $base:  word => its base form
+	   $groups: first 4 letters => base forms already chosen (a word can only be the same as
+	            a word that begins with the same 4 letters) */
+	$total = array();
+	foreach ($scores_of as $table => $scores) {
+		foreach ($scores as $word => $points) {
+			if (!isset($total[$word])) {
+				$total[$word] = 0;
+				}
+			$total[$word] += $points;
+			}
+		}
+	arsort($total);
+	$base   = array();
+	$groups = array();
+	foreach ($total as $word => $sum) {
+		$base[$word] = $word;
+		if (strlen($word) < 4) {
+			continue;
+			}
+		$start = substr($word, 0, 4);
+		if (isset($groups[$start])) {
+			foreach ($groups[$start] as $group_word) {
+				/* length of the common beginning */
+				$common  = 4;
+				$shorter = min(strlen($word), strlen($group_word));
+				while ($common < $shorter && $word[$common] == $group_word[$common]) {
+					$common++;
+					}
+				if (strlen($word) - $common <= 2 && strlen($group_word) - $common <= 2) {
+					$base[$word] = $group_word;
+					break;
+					}
+				}
+			}
+		/* a word that is its own base form starts a group */
+		if ($base[$word] == $word) {
+			$groups[$start][] = $word;
+			}
+		}
+
+	/* ____________________ Step 6: label of every table, the best 5 base forms ___
+	   The scores of the forms of the same word are added. The words of the table name are NOT
+	   excluded: the labels are also the keys used to find the tables from a question, and the
+	   name of a table is the first thing a question may mention. */
+	$r = array();
+	foreach ($scores_of as $table => $scores) {
+		$merged = array();
+		foreach ($scores as $word => $points) {
+			$form = $base[$word];
+			if (!isset($merged[$form])) {
+				$merged[$form] = 0;
+				}
+			$merged[$form] += $points;
+			}
+		arsort($merged);
+		$r[$table] = array_slice(array_keys($merged), 0, 5);
+		}
+return ($r);
+	} //|o2_fine_exp|
+
+function jxnlq_table_labels_exp_3() {
+	
+return (o2val('prg§_§var','labels'));
+	} //|o2_fine_exp|
+?>

@@ -1,0 +1,327 @@
+<?php
+
+function jxnlq_teach§§prg§_§var_def($task_prg§_§var) {
+	$task_prg§_§var->righe_vis = 1;
+	$task_prg§_§var->definisci("answer", "_o2text");
+	$task_prg§_§var->definisci("conversation", "_o2text");
+	$task_prg§_§var->definisci("dialog", "_o2text");
+	$task_prg§_§var->definisci("feedback", "_o2text");
+	$task_prg§_§var->definisci("llm_error", "_o2text");
+		}
+function jxnlq_teach§§main_form_def($form_main) {
+	$form_main->x(300);
+	$form_main->y(230);
+	$form_main->larghezza(600);
+	$form_main->altezza(460);
+	$form_main->align_o("Center");
+	$form_main->align_v("Middle");
+	$form_main->titolo("JXNLQ teach");
+	$ctrl_lbl_dialog = $form_main->ctrldef("lbl_dialog", "label", "", "", "");
+		$ctrl_lbl_dialog->x(10);
+		$ctrl_lbl_dialog->y(8);
+		$ctrl_lbl_dialog->larghezza(400);
+		$ctrl_lbl_dialog->altezza(18);
+		$ctrl_lbl_dialog->label("Dialogue with the LLM about the result:");
+	$ctrl_txt_dialog = $form_main->ctrldef("txt_dialog", "text", "", "prg§_§var", "dialog");
+		$ctrl_txt_dialog->x(10);
+		$ctrl_txt_dialog->y(30);
+		$ctrl_txt_dialog->larghezza(580);
+		$ctrl_txt_dialog->altezza(200);
+		$ctrl_txt_dialog->expand("B");
+		$ctrl_txt_dialog->modificabile(jxnlq_teach_exp_8());
+	$ctrl_lbl_feedback = $form_main->ctrldef("lbl_feedback", "label", "", "", "");
+		$ctrl_lbl_feedback->x(10);
+		$ctrl_lbl_feedback->y(250);
+		$ctrl_lbl_feedback->larghezza(580);
+		$ctrl_lbl_feedback->altezza(18);
+		$ctrl_lbl_feedback->label("Your message (what is wrong in the result, or the answer to the LLM):");
+	$ctrl_txt_feedback = $form_main->ctrldef("txt_feedback", "text", "", "prg§_§var", "feedback");
+		$ctrl_txt_feedback->x(10);
+		$ctrl_txt_feedback->y(270);
+		$ctrl_txt_feedback->larghezza(580);
+		$ctrl_txt_feedback->altezza(100);
+		$ctrl_txt_feedback->expand("H");
+	$ctrl_btn_tell = $form_main->ctrldef("btn_tell", "button", "", "", "");
+		$ctrl_btn_tell->x(10);
+		$ctrl_btn_tell->y(380);
+		$ctrl_btn_tell->larghezza(110);
+		$ctrl_btn_tell->altezza(28);
+		$ctrl_btn_tell->azione("tell");
+		$ctrl_btn_tell->label("Send &message");
+	$ctrl_btn_save = $form_main->ctrldef("btn_save", "button", "", "", "");
+		$ctrl_btn_save->x(130);
+		$ctrl_btn_save->y(380);
+		$ctrl_btn_save->larghezza(110);
+		$ctrl_btn_save->altezza(28);
+		$ctrl_btn_save->azione("save_concept");
+		$ctrl_btn_save->label("Sa&ve entry");
+		$ctrl_btn_save->modificabile(jxnlq_teach_exp_16());
+	$ctrl_btn_close = $form_main->ctrldef("btn_close", "button", "", "", "");
+		$ctrl_btn_close->x(250);
+		$ctrl_btn_close->y(380);
+		$ctrl_btn_close->larghezza(110);
+		$ctrl_btn_close->altezza(28);
+		$ctrl_btn_close->azione("close");
+		$ctrl_btn_close->label("&Close");
+		}
+
+function jxnlq_teach§§tell_act($o2exe) {
+	$o2exe->s(1) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "conversation", jxnlq_teach_exp_1()) && $o2exe->e();
+	$o2exe->s(2) && (jxnlq_teach_exp_13() || $o2exe->e()) && o2act::call(jxnlq_teach_exp_11(), False, jxnlq_teach_exp_5(), "prg§_§var§§answer", "prg§_§var§§llm_error") && $o2exe->e();
+	$o2exe->s(3) && (jxnlq_teach_exp_14() || $o2exe->e()) && o2act::set("prg§_§var", "answer", jxnlq_teach_exp_15()) && $o2exe->e();
+	$o2exe->s(4) && (jxnlq_teach_exp_14() || $o2exe->e()) && o2act::set("prg§_§var", "llm_error", jxnlq_teach_exp_12()) && $o2exe->e();
+	$o2exe->s(5) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "dialog", jxnlq_teach_exp_3()) && $o2exe->e();
+	$o2exe->s(6) && (jxnlq_teach_exp_10() || $o2exe->e()) && o2act::set("prg§_§var", "conversation", jxnlq_teach_exp_2()) && $o2exe->e();
+	$o2exe->s(7) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "feedback", jxnlq_teach_exp_7()) && $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_teach§§save_concept_act($o2exe) {
+	$o2exe->s(1) && True && o2act::set("prg§_§var", "dialog", jxnlq_teach_exp_6()) && $o2exe->e();
+	$o2exe->s(2) && (jxnlq_teach_exp_17() || $o2exe->e()) && o2act::close()&& $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_teach§§close_act($o2exe) {
+	$o2exe->s(1) && True && o2act::close()&& $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_teach§§start_act($o2exe) {
+	$o2exe->s(1) && True && o2act::script(jxnlq_teach_exp_9()) && $o2exe->e();
+	$o2exe->s(2) && (jxnlq_teach_exp_19() || $o2exe->e()) && o2act::set("prg§_§var", "feedback", jxnlq_teach_exp_18()) && $o2exe->e();
+	$o2exe->s(3) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "conversation", jxnlq_teach_exp_1()) && $o2exe->e();
+	$o2exe->s(4) && (jxnlq_teach_exp_13() || $o2exe->e()) && o2act::call(jxnlq_teach_exp_11(), False, jxnlq_teach_exp_5(), "prg§_§var§§answer", "prg§_§var§§llm_error") && $o2exe->e();
+	$o2exe->s(5) && (jxnlq_teach_exp_14() || $o2exe->e()) && o2act::set("prg§_§var", "answer", jxnlq_teach_exp_15()) && $o2exe->e();
+	$o2exe->s(6) && (jxnlq_teach_exp_14() || $o2exe->e()) && o2act::set("prg§_§var", "llm_error", jxnlq_teach_exp_12()) && $o2exe->e();
+	$o2exe->s(7) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "dialog", jxnlq_teach_exp_3()) && $o2exe->e();
+	$o2exe->s(8) && (jxnlq_teach_exp_10() || $o2exe->e()) && o2act::set("prg§_§var", "conversation", jxnlq_teach_exp_2()) && $o2exe->e();
+	$o2exe->s(9) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "feedback", jxnlq_teach_exp_7()) && $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_teach_exp_1() {
+	/* Text of the conversation with the LLM, sent whole at every turn (claude -p has no memory).
+	   First turn: the instructions, then the same description of the application that was used for the
+	   query, the question and the JXSQL written. Every turn: the message of the user. */
+	$conv    = o2val('prg§_§var','conversation');
+	/* the topics of the application, from the file made by jxnlq_build (one word per line) */
+	$topics  = '';
+	$topics_file = $_SESSION['o2_app']->dir_data . 'jxnlq_topics';
+	if (is_file($topics_file)) {
+		$topics = trim(str_replace(array("\r", "\n"), ' ', file_get_contents($topics_file)));
+		}
+	/* the concepts already defined: ONLY the local file of this installation (UTF-8 text, empty if there is none).
+	   The standard file jxnlq_concepts (distributed with the release) is not read here on purpose: the two files
+	   live side by side and are merged only by jxnlq_prompt, when the prompt is built. */
+	$known = '';
+	$known_file = $_SESSION['o2_app']->dir_data . 'jxnlq_concepts_local';
+	if (is_file($known_file)) {
+		$known = trim(file_get_contents($known_file));
+		}
+	$message = trim(o2val('prg§_§var','feedback'));
+	if ($conv === '') {
+		$instr = <<<'TXT'
+You help to improve the knowledge of the LLM about a business application. Below you find the description of the tables, relations and JXSQL rules that you were given, the question of the user and the JXSQL query that you wrote. The user says that the result is not what he expected.
+Find out which concept of the question was not understood: a word or an expression whose meaning is not clear from the tables description (for example what "paid" means for an invoice).
+- Talk to the user in the language of his question (Italian or English), in application terms: never mention table or field names to him.
+- Ask at most ONE short question at a time. A useful question is where, in the application (screen, menu, panel), he sees that information, or what it means for him.
+- Never ask again what the user has already told you: if he said where he sees the information, or that everything is in the same screen, do not ask it again for each piece. Ask only what is still missing to write a correct entry: where he sees the information (screen, menu, panel) and, for a calculation, its rule and its period. Ask at most THREE questions in all: after the third answer of the user write the entry with what you know, even if something is missing. If the user says that it is enough or that he has nothing to add, write the entry at once. If he says that the result is wrong, first ask what is wrong. Never guess where the data is from the names of the topics.
+- Compare what you learn with the concepts already defined (listed below). If it corrects, completes or refines one of them (judge by the meaning, not by the name), the entry you write REPLACES that concept: write the whole integrated entry (keep what is still right, add the new rule, change what is wrong; you are free to rewrite it) and give it, in the line concept:, EXACTLY the name of that concept, copied from the list. If it is really a different concept, give it a new name that is not in the list.
+- When you have understood, answer ONLY with an entry in this format and nothing else (not even a comment line):
+concept: <short name in English, lowercase, underscores>
+words: <the words and expressions that call this concept, in Italian AND in English: inflected forms and synonyms, separated by commas>
+topics: <3 to 6 words chosen ONLY from the list of the topics of the application given below: first those of the screens, menus and panels where the user says that he sees the data of this concept, then the ones that best identify the tables where the data is, separated by commas>
+meaning: <the meaning in the words of the user, in English, without table names>
+hint: <how to find or calculate the answer, in words: which information to use, which period, what is estimated and what is recorded, what the result must be. Name tables and fields only if the description of the tables is given to you below. NEVER write a complete query and NEVER copy the query shown to you: it is not necessarily right.>
+
+TXT;
+		/* No JXSQL (parameter 3 empty): jxnlq_prompt found no table for the question, so there is no query to
+		   correct. The user can still teach a word that the application does not know (for example his jargon
+		   for an item): the first paragraph of the instructions is replaced and the description of the
+		   tables and the query are left out (parameter 1 is then only the "no table found" message). */
+		$nosql = (trim(o2par(3)) === '');
+		if ($nosql) {
+			$instr = preg_replace('/^You help to improve[^\r\n]*/', 'You help to improve the knowledge of the LLM about a business application. Below you find the question of the user: no table of the application was found for it, so no query could be written. A word or an expression of the question is not known (for example the jargon of the user for an item of the application). Find out what it means for him and where it lives in the application. The description of the tables is not available to you now: put in the meaning everything that the user says about what it is and how it is calculated, in words, and leave the hint line EMPTY (you cannot say which tables or fields to use: the hint is written later, when the user corrects the first query and the tables are visible).', $instr, 1);
+			$instr = preg_replace('/^hint:[^\r\n]*/m', 'hint:', $instr, 1);
+			}
+		$conv = $instr . "\n## Concepts already defined (empty if none)\n" . $known .
+		        "\n\n## Topics of the application (choose the words of the line topics only here)\n" . $topics .
+		        ($nosql ? '' : "\n\n## Description of the application given to you\n" . o2par(1)) .
+		        "\n\n## Question of the user\n" . o2par(2) .
+		        ($nosql ? '' : "\n\n## JXSQL you wrote\n" . o2par(3));
+		}
+	$conv .= "\n\nUSER: " . $message;
+return ($conv);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_2() {
+	/* The answer of the LLM is added to the conversation. */
+return (o2val('prg§_§var','conversation') . "\n\nASSISTANT: " . o2val('prg§_§var','answer'));
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_3() {
+	/* Text shown to the user: what he wrote and what the LLM answered, one turn after the other. */
+	$shown = o2val('prg§_§var','dialog');
+	if ($shown !== '') {
+		$shown .= "\n\n";
+		}
+	$err    = o2val('prg§_§var','llm_error');
+	$answer = trim(preg_replace('/^```[a-z]*\\s*$/m', '', o2val('prg§_§var','answer')));
+	/* When the answer is an entry (it starts with "concept:") the user does not need the technical text
+	   (English name, words, topics, hint): he sees if an existing concept is updated (the name of the entry
+	   is already in the file jxnlq_concepts_local) or a new one is created, and the meaning, which is the integrated one. The entry itself stays in the
+	   variable answer, which is what "Save entry" saves. */
+	if ($err !== '') {
+		$answer = '(no answer) ' . $err;
+		}
+	elseif (strpos($answer, 'concept:') === 0) {
+		$meaning = (preg_match('/^meaning:[ \\t]*(.*)$/m', $answer, $mm) ? trim($mm[1]) : '');
+		$update  = false;
+		$file    = $_SESSION['o2_app']->dir_data . 'jxnlq_concepts_local';
+		if (preg_match('/^concept:[ \\t]*(\\S+)/', $answer, $mn) && is_file($file)) {
+			$update = (preg_match('/^concept:[ \\t]*' . preg_quote($mn[1], '/') . '[ \\t]*$/m', file_get_contents($file)) == 1);
+			}
+		$answer  = ($update ? 'I update the concept "' . $mn[1] . '". ' : 'I create a new concept. ') .
+		           "Meaning:\n" . $meaning . "\n\nPress \"Save entry\" to keep it.";
+		}
+	/* the automatic opening message (exp 18) is not shown as if the user had written it */
+	$you = trim(o2val('prg§_§var','feedback'));
+	$shown .= ($you === jxnlq_teach_exp_18() ? '' : '[You] ' . $you . "\n") . '[LLM] ' . $answer;
+return ($shown);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_4() {
+	/* True if there is something to teach about: there is a question (with or without a query written for it) and the user wrote a message. */
+return (trim(o2val('prg§_§var','feedback')) !== '' && trim(o2par(2)) !== '');
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_5() {
+	/* Parameter 1 of jxnlq_llm: the whole conversation. */
+return (o2val('prg§_§var','conversation'));
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_6() {
+	/* Saves the last answer of the LLM in the file jxnlq_concepts_local (data folder), if it is an entry
+	   (it starts with "concept:"). The LLM has already decided, comparing the meanings, if the entry
+	   integrates a concept already in the file: in that case it gives the entry the SAME name (names are unique):
+	   - name already in the file: the old entry is REPLACED by the new one, in the same place; no history is
+	     kept: whoever needs it makes a backup of the file (or puts it under git);
+	   - name not in the file: the entry is added at the end.
+	   Entries are separated by a blank line; the file is UTF-8. Only this file is written:
+	   the files made by jxnlq_build are never touched.
+	   Result: the text of the dialogue with a line that says what happened. */
+	$shown  = o2val('prg§_§var','dialog');
+	$entry  = trim(preg_replace('/^```[a-z]*\\s*$/m', '', o2val('prg§_§var','answer')));
+	$file   = $_SESSION['o2_app']->dir_data . 'jxnlq_concepts_local';
+	$note   = '';
+	/* the name of the concept is the first word after "concept:" */
+	if (!preg_match('/^concept:\\s*(\\S+)/', $entry, $m)) {
+		$note = '[Nothing saved: the last answer of the LLM is not an entry (it does not start with "concept:").]';
+		}
+	else {
+		$name   = $m[1];
+		/* the concept to replace is the one with the same name as the entry */
+		$target = $name;
+		$entry  = jx_encode(trim($entry), 'utf-8');
+		/* the entries already in the file (already UTF-8): one block per entry, split at blank lines */
+		$blocks = array();
+		if (is_file($file) && trim(file_get_contents($file)) !== '') {
+			$blocks = preg_split('/\\R\\s*\\R/', trim(file_get_contents($file)));
+			}
+		$replaced = false;
+		foreach ($blocks as $k => $block) {
+			if (!$replaced && preg_match('/^concept:\\s*(\\S+)/', $block, $mb) && $mb[1] === $target) {
+				/* same concept: the new entry takes the place of the old one */
+				$entry      = preg_replace('/^concept:.*$/m', 'concept: ' . $target, $entry, 1);
+				$blocks[$k] = $entry;
+				$name       = $target;
+				$replaced   = true;
+				}
+			}
+		if (!$replaced) {
+			$blocks[] = $entry;
+			}
+		$bytes = file_put_contents($file, implode("\n\n", $blocks) . "\n");
+		if ($bytes === false) {
+			$note = '[Entry NOT saved: cannot write ' . $file . ']';
+			}
+		else {
+			$note = ($replaced ? '[Concept ' . $name . ' updated]'
+			                   : '[New concept ' . $name . ' added to jxnlq_concepts_local]');
+			}
+		}
+	if ($shown !== '') {
+		$shown .= "\n\n";
+		}
+return ($shown . $note);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_7() {
+	
+return ('');
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_8() {
+	/* The dialogue is read only. */
+return (false);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_9() {
+	/* The form opens maximized (it fills the browser window; its controls grow with it). */
+	o2form_maximize('main');
+return (true);
+	} //|o2_fine_exp|
+function jxnlq_teach_exp_10() {
+	/* True if the answer of the LLM can be added to the conversation: there was something to teach about
+	   (as exp 4) and the LLM did not give an error. */
+return (trim(o2val('prg§_§var','feedback')) !== '' && trim(o2par(2)) !== '' && o2zero('prg§_§var','llm_error'));
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_11() {
+	/* Name of the program that calls the AI: the ini parameter ai_caller of the application. */
+return ($_SESSION['o2_app']->ai_caller);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_12() {
+	
+return ("No AI caller program is set: the parameter ai_caller of the application ini is empty.");
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_13() {
+	/* True if there is something to teach about (as exp 4) and the AI caller program is set. */
+return (trim(o2val('prg§_§var','feedback')) !== '' && trim(o2par(2)) !== '' && $_SESSION['o2_app']->ai_caller !== false);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_14() {
+	/* True if there is something to teach about (as exp 4) but no AI caller program is set. */
+return (trim(o2val('prg§_§var','feedback')) !== '' && trim(o2par(2)) !== '' && $_SESSION['o2_app']->ai_caller === false);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_15() {
+	
+return ('');
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_16() {
+	/* "Save entry" is enabled only when the last answer of the LLM is an entry (it starts with "concept:",
+	   after the same clean-up of code fences as in exp 3 and 6). The control depends on the variable answer,
+	   so it follows every answer; jxnlq_llm gives an empty answer when it fails, so after an error it is disabled. */
+	$entry = trim(preg_replace('/^```[a-z]*\\s*$/m', '', o2val('prg§_§var','answer')));
+return (strpos($entry, 'concept:') === 0);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_17() {
+	/* True if the entry was saved: exp 6 writes "[Entry NOT saved" in the dialogue when it cannot write the file.
+	   Only then the program closes after "Save entry" (a new Teach starts with empty conversation, dialogue and
+	   answer, and reads the concepts file with the new entry); if the write failed the window stays open to show the error. */
+return (strpos(o2val('prg§_§var','dialog'), '[Entry NOT saved') === false);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_18() {
+	/* Automatic first message when the dialogue opens with no query (no table was found): the LLM speaks
+	   first. It is sent as the message of the user but not shown (exp 3). */
+return ('[The user has just opened this dialogue. Tell him in one short sentence that the application did not understand his question, then ask ONE precise question about ONE word or expression of the question that you think the application does not know, for example: what do you mean by "X"? Pick the most likely one first; ask about the next one only after he has answered. Never ask him which word is the problem.]');
+	} //|o2_fine_exp|
+function jxnlq_teach_exp_19() {
+	/* True if the LLM must speak first: no query (parameter 3 empty), there is a question, the conversation
+	   has not started and the AI caller program is set. */
+return (trim(o2par(3)) === '' && trim(o2par(2)) !== '' && o2val('prg§_§var','conversation') === '' && $_SESSION['o2_app']->ai_caller !== false);
+	} //|o2_fine_exp|
+?>

@@ -1047,6 +1047,17 @@ $list = array(
                                          "toolbar, to execute the plugin program.",
                             "default" => "",
                             "values"  => 'prg'),
+   "ai_caller" => array("rntval"  => null,
+                        "appval"  => null,
+                        "desc"    => "   *** AI caller program ***\n\n".
+                                     "Name of an application program that calls an AI (LLM) service.\n".
+                                     "The program receives the prompt in parameter 1, gives back ".
+                                     "the answer of the AI in parameter 2 and an error message in ".
+                                     "parameter 3, if any.\n\n".
+                                     "How the AI is called (command line, local or remote server, ".
+                                     "credentials, ...) is up to this program.",
+                        "default" => "",
+                        "values"  => 'prg'),
    "prgs_path_inc" => array("rntval"  => null,
                             "appval"  => null,
                             "desc"    => "   *** Programs and repositories extra path ***\n\n".
@@ -1539,7 +1550,8 @@ function o2sys_iniconf_exp_34() {
               '',
               'bug_aggregate',
               'bug_error_flow',
-              'fetch_loop');
+              'fetch_loop',
+              'ai_caller');
 return ($list);
 	} //|o2_fine_exp|
 

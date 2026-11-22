@@ -1,0 +1,309 @@
+<?php
+
+function jxnlq_tables_relations§§prg§_§var_def($task_prg§_§var) {
+	$task_prg§_§var->righe_vis = 1;
+	$task_prg§_§var->definisci("fks", "_o2structure");
+	$task_prg§_§var->definisci("result", "_o2structure");
+		}
+
+function jxnlq_tables_relations§§fk_def($task_fk, $_o2viewalias = "") {
+	$task_fk->righe_vis = 10;
+
+	$task_fk->usa_file("o2_constraints","o2_constraints","main_constr",null,null);
+
+	$task_fk->usa("fk_main_table","o2_constraints","main_table",null,null,null,null);
+	$task_fk->usa("fk_main_fields","o2_constraints","main_fields",null,null,null,null);
+	$task_fk->usa("fk_linked_table","o2_constraints","linked_table",null,null,null,null);
+	$task_fk->usa("fk_linked_fields","o2_constraints","linked_fields",null,null,null,null);
+}
+
+function jxnlq_tables_relations§§do_act($o2exe) {
+	$o2exe->s(1) && True && o2act::set("prg§_§var", "fks", jxnlq_tables_relations_exp_6()) && $o2exe->e();
+	$o2exe->s(2) && True && o2act::exe("read_fk", false, "fk") && $o2exe->e();
+	$o2exe->s(3) && True && o2act::set("prg§_§var", "result", jxnlq_tables_relations_exp_1()) && $o2exe->e();
+	$o2exe->s(4) && True && o2act::ret(1, jxnlq_tables_relations_exp_2()) && $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_tables_relations§§read_fk_act($o2exe) {
+	$o2exe->s(1) && True && o2act::set("prg§_§var", "fks", jxnlq_tables_relations_exp_27()) && $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_tables_relations_exp_1() {
+	$app  = $_SESSION['o2_app'];
+	$insp = new o2_inspector();
+	$pairs = array();
+	$skip = 0;
+	/* keys of every table, field names in capitals: primary key (pk) and genuine unique keys (uk).
+	   A key declared unique that contains ALL the fields of the primary key (plus others) is a non-unique key
+	   made unique by adding the primary key (Janox tradition): it is not a unique key. */
+	$tinfo = array();
+	foreach ($app->tab as $tn => $t) {
+		$pk = (is_object($t->chiave) ? $t->chiave : (isset($t->chiavi[$t->chiave]) ? $t->chiavi[$t->chiave] : false));
+		$tinfo[$tn] = array('pk' => array(), 'uk' => array());
+		if ($pk) {
+			foreach ($pk->segmenti as $segm) {
+				$tinfo[$tn]['pk'][] = strtoupper($segm->campo->name);
+				}
+			}
+		foreach ($t->chiavi as $kn => $key) {
+			if ($key->unique && count($key->segmenti) && $key !== $pk) {
+				$ks = array();
+				foreach ($key->segmenti as $segm) {
+					$ks[] = strtoupper($segm->campo->name);
+					}
+				if (!count($tinfo[$tn]['pk']) || count(array_diff($tinfo[$tn]['pk'], $ks)) > 0) {
+					$tinfo[$tn]['uk'][$kn] = $ks;
+					}
+				}
+			}
+		}
+	foreach ($insp->prgs_list as $prg_name => $prf_path) {
+		$code = file_get_contents($prf_path);
+		$tabs = o2_inspector::get_prg_tabs($code);
+		$sels = o2_inspector::get_prg_selects($code);
+		$lnks = o2_inspector::get_prg_links($code);
+		$ctrl = o2_inspector::get_prg_ctrls($code);
+		$exps = o2_inspector::get_prg_exps($code, $prg_name);
+		/* view + table alias => table; view + field alias => table and column */
+		$amap = array();
+		foreach ($tabs as $tab => $views) {
+			foreach ($views as $view => $aliases) {
+				foreach ($aliases as $alias => $info) {
+					$amap[$view][$alias] = $tab;
+					}
+				}
+			}
+		$fmap = array();
+		foreach ($sels as $view => $aliases) {
+			foreach ($aliases as $alias => $cols) {
+				foreach ($cols as $col => $d) {
+					if (isset($amap[$view][$alias])) {
+						$fmap[$view][$d['alias']] = array($amap[$view][$alias], $col);
+						}
+					}
+				}
+			}
+		/* A: subordinate view, strict range = o2val of another view */
+		foreach ($sels as $view => $aliases) {
+			foreach ($aliases as $alias => $cols) {
+				foreach ($cols as $col => $d) {
+					if ($d['min_exp'] !== false && $d['min_exp'] === $d['max_exp'] && isset($exps[$d['min_exp']]) && isset($amap[$view][$alias])) {
+						preg_match_all('/o2val\(\s*[\'"]([^\'"]+)[\'"]\s*,\s*[\'"]([^\'"]+)[\'"]\s*\)/', $exps[$d['min_exp']], $ov, PREG_SET_ORDER);
+						if (count($ov) == 1 && $ov[0][1] != $view && isset($fmap[$ov[0][1]][$ov[0][2]])) {
+							$detail = array($amap[$view][$alias], $col);
+							$master = $fmap[$ov[0][1]][$ov[0][2]];
+							/* only fields of the primary key or of a genuine unique key count */
+							$in_key = false;
+							if (isset($tinfo[$detail[0]])) {
+								$du = strtoupper($detail[1]);
+								if (in_array($du, $tinfo[$detail[0]]['pk'])) {
+									$in_key = true;
+									}
+								foreach ($tinfo[$detail[0]]['uk'] as $ks) {
+									if (in_array($du, $ks)) {
+										$in_key = true;
+										}
+									}
+								}
+							if ($in_key) {
+								$pairs[] = array($detail[0], $detail[1], $master[0], $master[1], $prg_name.'|A|'.$view.'|'.$alias.'|'.$ov[0][1]);
+								}
+							else {
+								$skip++;
+								}
+							}
+						}
+					}
+				}
+			}
+		/* B: link table, strict range = o2val of a field of the SAME view */
+		foreach ($lnks as $view => $aliases) {
+			foreach ($aliases as $alias => $cols) {
+				foreach ($cols as $col => $d) {
+					if ($d['min'] !== false && $d['min'] === $d['max'] && isset($exps[$d['min']]) && isset($amap[$view][$alias])) {
+						preg_match_all('/o2val\(\s*[\'"]([^\'"]+)[\'"]\s*,\s*[\'"]([^\'"]+)[\'"]\s*\)/', $exps[$d['min']], $ov, PREG_SET_ORDER);
+						if (count($ov) == 1 && $ov[0][1] == $view && isset($fmap[$view][$ov[0][2]])) {
+							$master = $fmap[$view][$ov[0][2]];
+							$pairs[] = array($master[0], $master[1], $amap[$view][$alias], $col, $prg_name.'|B|'.$view.'|'.$alias);
+							}
+						}
+					}
+				}
+			}
+		/* C: combo filled from a view (list view + code field) */
+		foreach ($ctrl as $form => $ctrls) {
+			foreach ($ctrls as $ctrl_name => $c) {
+				if ($c['L'] && isset($fmap[$c['V']][$c['F']]) && isset($fmap[$c['L']][$c['C']])) {
+					$detail = $fmap[$c['V']][$c['F']];
+					$master = $fmap[$c['L']][$c['C']];
+					$pairs[] = array($detail[0], $detail[1], $master[0], $master[1], $prg_name.'|C|'.$form.'|'.$ctrl_name);
+					}
+				}
+			}
+		}
+	/* one candidate relation per construct (view, link or combo) and pair of tables, with all its field pairs */
+	$cands = array();
+	foreach ($pairs as $p) {
+		/* relations of a table with itself are not wanted */
+		if ($p[0] == $p[2]) {
+			continue;
+			}
+		$ck = $p[4].'|'.$p[0].'|'.$p[2];
+		$cands[$ck]['l'] = $p[0];
+		$cands[$ck]['r'] = $p[2];
+		$cands[$ck]['pairs'][strtoupper($p[1]).'|'.strtoupper($p[3])] = array($p[1], $p[3]);
+		}
+	$out  = array();
+	$drop = array();
+	foreach ($cands as $c) {
+		$lf = array();
+		$rf = array();
+		foreach ($c['pairs'] as $pr) {
+			$lf[strtoupper($pr[0])] = true;
+			$rf[strtoupper($pr[1])] = true;
+			}
+		/* a side is the "one" side if its fields cover a whole unique key (the primary one preferred, else the shortest) */
+		$side = array('l' => false, 'r' => false);
+		foreach (array('l', 'r') as $s) {
+			$tn = $c[$s];
+			$fs = array_keys($s == 'l' ? $lf : $rf);
+			if (isset($tinfo[$tn])) {
+				if (count($tinfo[$tn]['pk']) && count(array_diff($tinfo[$tn]['pk'], $fs)) == 0) {
+					$side[$s] = array(0, $tinfo[$tn]['pk']);
+					}
+				else {
+					foreach ($tinfo[$tn]['uk'] as $ks) {
+						if (count(array_diff($ks, $fs)) == 0 && (!$side[$s] || count($ks) < count($side[$s][1]))) {
+							$side[$s] = array(1, $ks);
+							}
+						}
+					}
+				}
+			}
+		/* the arrow goes from the "many" side to the "one" side */
+		if ($side['l'] && !$side['r']) {
+			$c = array('l' => $c['r'], 'r' => $c['l'], 'pairs' => array_map('array_reverse', $c['pairs']));
+			$side = array('l' => $side['r'], 'r' => $side['l']);
+			}
+		/* the "one" side must cover a whole unique key, else it is not a real relation */
+		if (!$side['r']) {
+			$names = array();
+			foreach ($c['pairs'] as $pr) {
+				$names[] = $pr[0].' > '.$pr[1];
+				}
+			$drop[$c['l'].' > '.$c['r'].': '.implode(', ', $names)] = true;
+			continue;
+			}
+		/* keep only the fields of that key, in the order of the key: the extra fields of a longer unique key add nothing */
+		$map = array();
+		foreach ($c['pairs'] as $pr) {
+			$map[strtoupper($pr[1])] = $pr;
+			}
+		$from = array();
+		$to   = array();
+		foreach ($side['r'][1] as $kf) {
+			$from[] = $map[$kf][0];
+			$to[]   = $map[$kf][1];
+			}
+		/* key_level: 0 primary keys, 1 unique keys, 2 the "many" fields are in no key */
+		$many = 2;
+		if (isset($tinfo[$c['l']])) {
+			$fu = array_map('strtoupper', $from);
+			if (count($tinfo[$c['l']]['pk']) && count(array_diff($fu, $tinfo[$c['l']]['pk'])) == 0) {
+				$many = 0;
+				}
+			else {
+				foreach ($tinfo[$c['l']]['uk'] as $ks) {
+					if (count(array_diff($fu, $ks)) == 0) {
+						$many = 1;
+						break;
+						}
+					}
+				}
+			}
+		$level = max($many, $side['r'][0]);
+		$mk  = $c['l'].' > '.$c['r'];
+		$sig = $level.'|'.implode(',', $from).' > '.implode(',', $to);
+		$out[$mk]['from'] = $c['l'];
+		$out[$mk]['to']   = $c['r'];
+		$out[$mk]['relations'][$sig] = array('from_fields' => $from, 'to_fields' => $to, 'key_level' => $level, 'meaning' => '');
+		/* primary key to primary key (1 to 1): the arrow tells nothing, so the relation is listed in both directions */
+		if ($level == 0 && count($from) == count($tinfo[$c['l']]['pk'])) {
+			$mk  = $c['r'].' > '.$c['l'];
+			$sig = $level.'|'.implode(',', $to).' > '.implode(',', $from);
+			$out[$mk]['from'] = $c['r'];
+			$out[$mk]['to']   = $c['l'];
+			$out[$mk]['relations'][$sig] = array('from_fields' => $to, 'to_fields' => $from, 'key_level' => $level, 'meaning' => '');
+			}
+		}
+	/* declared foreign keys (loaded before the analysis): a relation that is a foreign key gets key_level 0,
+	   the foreign keys not found by the analysis are added as relations of level 0 */
+	$fks = o2val('prg§_§var', 'fks');
+	foreach ($fks as $mt => $lts) {
+		foreach ($lts as $lt => $list) {
+			foreach ($list as $fk) {
+				$mk   = $mt.' > '.$lt;
+				$fsig = implode(',', $fk['main_fields']).' > '.implode(',', $fk['linked_fields']);
+				/* same field pairs in any order */
+				$fpairs = array();
+				foreach ($fk['main_fields'] as $i => $mf) {
+					$fpairs[] = $mf.'='.$fk['linked_fields'][$i];
+					}
+				sort($fpairs);
+				if (isset($out[$mk])) {
+					foreach ($out[$mk]['relations'] as $sg => $rl) {
+						$rpairs = array();
+						foreach ($rl['from_fields'] as $i => $mf) {
+							$rpairs[] = strtolower($mf.'='.$rl['to_fields'][$i]);
+							}
+						sort($rpairs);
+						if ($rpairs == $fpairs) {
+							unset($out[$mk]['relations'][$sg]);
+							}
+						}
+					}
+				$out[$mk]['from'] = $mt;
+				$out[$mk]['to']   = $lt;
+				$out[$mk]['relations']['0|'.$fsig] = array('from_fields' => $fk['main_fields'], 'to_fields' => $fk['linked_fields'], 'key_level' => 0, 'meaning' => '');
+				}
+			}
+		}
+	/* result array: one record per pair of tables, with its relations underneath */
+	ksort($out);
+	$result = array();
+	$nrel   = 0;
+	$lvl_count = array(0, 0, 0);
+	foreach ($out as $rec) {
+		ksort($rec['relations']);
+		$rec['relations'] = array_values($rec['relations']);
+		foreach ($rec['relations'] as $rl) {
+			$lvl_count[$rl['key_level']]++;
+			$nrel++;
+			}
+		$result[] = $rec;
+		}
+	ksort($drop);
+	$summary = $nrel.' relazioni su '.count($result).' coppie di tabelle ('.$lvl_count[0].' di livello 0, '.$lvl_count[1].' di livello 1, '.$lvl_count[2].' di livello 2), '.count($drop).' scartate (nessun lato e una chiave unica intera), '.$skip.' candidate di vista subordinata scartate per chiave non unica. Dettaglio nel log.';
+	$res = array('records' => $result, 'summary' => $summary);
+return ($res);
+	} //|o2_fine_exp|
+
+function jxnlq_tables_relations_exp_2() {
+	
+return (o2val('prg§_§var','result'));
+	} //|o2_fine_exp|
+
+function jxnlq_tables_relations_exp_6() {
+	
+return (array());
+	} //|o2_fine_exp|
+
+function jxnlq_tables_relations_exp_27() {
+	$fks = o2val('prg§_§var','fks');
+$mt  = strtolower(o2val('fk','fk_main_table'));
+$lt  = strtolower(o2val('fk','fk_linked_table'));
+$fks[$mt][$lt][] = array('main_fields'   => explode(',', strtolower(o2val('fk','fk_main_fields'))),
+                         'linked_fields' => explode(',', strtolower(o2val('fk','fk_linked_fields'))));
+return ($fks);
+	} //|o2_fine_exp|
+?>

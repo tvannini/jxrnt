@@ -1,0 +1,756 @@
+<?php
+
+function jxnlq_prompt§§prg§_§var_def($task_prg§_§var) {
+	$task_prg§_§var->righe_vis = 1;
+	$task_prg§_§var->definisci("active", "_o2structure");
+	$task_prg§_§var->definisci("added", "_o2structure");
+	$task_prg§_§var->definisci("blocks", "_o2structure");
+	$task_prg§_§var->definisci("concepts", "_o2structure");
+	$task_prg§_§var->definisci("concepts_text", "_o2text");
+	$task_prg§_§var->definisci("coverage", "_o2text");
+	$task_prg§_§var->definisci("examples", "_o2text");
+	$task_prg§_§var->definisci("extra", "_o2text");
+	$task_prg§_§var->definisci("index", "_o2structure");
+	$task_prg§_§var->definisci("intro", "_o2text");
+	$task_prg§_§var->definisci("jxsql", "_o2text");
+	$task_prg§_§var->definisci("matched", "_o2structure");
+	$task_prg§_§var->definisci("preamble", "_o2text");
+	$task_prg§_§var->definisci("prompt", "_o2text");
+	$task_prg§_§var->definisci("question", "_o2text");
+	$task_prg§_§var->definisci("rels", "_o2structure");
+	$task_prg§_§var->definisci("relations", "_o2text");
+	$task_prg§_§var->definisci("selected", "_o2structure");
+	$task_prg§_§var->definisci("structure", "_o2text");
+	$task_prg§_§var->definisci("topics", "_o2structure");
+	$task_prg§_§var->definisci("translation", "_o2text");
+	$task_prg§_§var->definisci("translation_error", "_o2text");
+		}
+
+function jxnlq_prompt§§do_act($o2exe) {
+	$o2exe->s(1) && True && o2act::set("prg§_§var", "question", jxnlq_prompt_exp_1()) && $o2exe->e();
+	$o2exe->s(2) && True && o2act::set("prg§_§var", "translation", jxnlq_prompt_exp_27()) && $o2exe->e();
+	$o2exe->s(3) && True && o2act::set("prg§_§var", "translation_error", jxnlq_prompt_exp_27()) && $o2exe->e();
+	$o2exe->s(4) && True && o2act::set("prg§_§var", "intro", jxnlq_prompt_exp_2()) && $o2exe->e();
+	$o2exe->s(5) && True && o2act::set("prg§_§var", "jxsql", jxnlq_prompt_exp_3()) && $o2exe->e();
+	$o2exe->s(6) && True && o2act::set("prg§_§var", "examples", jxnlq_prompt_exp_28()) && $o2exe->e();
+	$o2exe->s(7) && True && o2act::set("prg§_§var", "blocks", jxnlq_prompt_exp_4()) && $o2exe->e();
+	$o2exe->s(8) && True && o2act::set("prg§_§var", "preamble", jxnlq_prompt_exp_5()) && $o2exe->e();
+	$o2exe->s(9) && True && o2act::set("prg§_§var", "topics", jxnlq_prompt_exp_16()) && $o2exe->e();
+	$o2exe->s(10) && True && o2act::set("prg§_§var", "concepts", jxnlq_prompt_exp_17()) && $o2exe->e();
+	$o2exe->s(11) && True && o2act::set("prg§_§var", "active", jxnlq_prompt_exp_18()) && $o2exe->e();
+	$o2exe->s(12) && True && o2act::set("prg§_§var", "extra", jxnlq_prompt_exp_19()) && $o2exe->e();
+	$o2exe->s(13) && True && o2act::set("prg§_§var", "rels", jxnlq_prompt_exp_9()) && $o2exe->e();
+	$o2exe->s(14) && True && o2act::set("prg§_§var", "index", jxnlq_prompt_exp_6()) && $o2exe->e();
+	$o2exe->s(15) && True && o2act::set("prg§_§var", "matched", jxnlq_prompt_exp_7()) && $o2exe->e();
+	$o2exe->s(16) && True && o2act::set("prg§_§var", "coverage", jxnlq_prompt_exp_21()) && $o2exe->e();
+	$o2exe->s(17) && (jxnlq_prompt_exp_22() || $o2exe->e()) && o2act::call(jxnlq_prompt_exp_24(), False, jxnlq_prompt_exp_23(), "prg§_§var§§translation", "prg§_§var§§translation_error") && $o2exe->e();
+	$o2exe->s(18) && (jxnlq_prompt_exp_25() || $o2exe->e()) && o2act::set("prg§_§var", "translation", jxnlq_prompt_exp_27()) && $o2exe->e();
+	$o2exe->s(19) && (jxnlq_prompt_exp_26() || $o2exe->e()) && o2act::set("prg§_§var", "matched", jxnlq_prompt_exp_7()) && $o2exe->e();
+	$o2exe->s(20) && True && o2act::set("prg§_§var", "selected", jxnlq_prompt_exp_8()) && $o2exe->e();
+	$o2exe->s(21) && True && o2act::set("prg§_§var", "added", jxnlq_prompt_exp_10()) && $o2exe->e();
+	$o2exe->s(22) && True && o2act::set("prg§_§var", "structure", jxnlq_prompt_exp_11()) && $o2exe->e();
+	$o2exe->s(23) && True && o2act::set("prg§_§var", "relations", jxnlq_prompt_exp_12()) && $o2exe->e();
+	$o2exe->s(24) && True && o2act::set("prg§_§var", "concepts_text", jxnlq_prompt_exp_20()) && $o2exe->e();
+	$o2exe->s(25) && True && o2act::set("prg§_§var", "prompt", jxnlq_prompt_exp_13()) && $o2exe->e();
+	$o2exe->s(26) && True && o2act::ret(2, jxnlq_prompt_exp_15()) && $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_prompt_exp_1() {
+	/* The question in natural language, from parameter 1. The saved files are in UTF-8 (see
+	   jxnlq_build), so the question is brought to UTF-8 too (jx_encode converts only what is not
+	   already valid UTF-8). */
+	$question = jx_encode(trim(o2par(1)), 'utf-8');
+return ($question);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_2() {
+	/* Fixed introduction. It stays in this program: when the NLQ programs move to the runtime the text goes with them. */
+	$txt = <<<'TXT'
+You write database queries in JXSQL for a business application built with the Janox framework. You know nothing about the application: use only the tables, fields and relations described below. The user asks questions in natural language, possibly in Italian.
+
+## Joins
+- Always use LEFT OUTER JOIN, never INNER JOIN: a missing counterpart must not remove rows from the result.
+- Put conditions on the right-hand table in the WHERE clause.
+- To look for rows without a counterpart (for example orphan rows) use LEFT OUTER JOIN ... WHERE <right key> IS NULL.
+
+## Relations between tables
+Each relation is written as: from_table > to_table [key_level]: from_field=to_field, ... (the list of field pairs).
+- The arrow goes from the table on the many side (the one that holds the reference) to the table on the one side (the one that is referenced). The opposite direction is the same join condition read the other way. The only exception are relations between the whole primary keys of two tables (one to one): they are listed in both directions.
+- Every pair from_field=to_field is a condition of the join, and all the pairs of a relation must hold together (AND).
+- Several relations can exist between the same two tables. They are different links with different meanings (for example the header a row belongs to, and the document it was taken from), not alternatives: choose the relation by the fields the question needs.
+- key_level is a priority of choice among alternative links, 0 being the strongest:
+  0 = the link is on the primary key of the table on the many side, or it is a foreign key declared in the installation;
+  1 = the link is on a unique key that is not the primary key;
+  2 = a plain reference: the fields on the many side are in no key, and they may be empty.
+  When the same tables can be reached in more than one way, prefer the link with the lowest key_level.
+
+TXT;
+return ($txt);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_3() {
+	/* JXSQL dialect rules: the functions, how the data are stored, general SQL advice. The examples are in expression 28. They stay in this program (they go to the runtime with it). One day this text may be split into what is JXSQL and what is generic Janox. */
+	$txt = <<<'TXT'
+## JXSQL
+JXSQL is standard SQL where table names, field names and a few portable operations are written with four Janox functions. Always write table and field names with JXTAB and JXCOL, never as bare names. The names are the logical names given below.
+- JXTAB(table:alias) replaces the table name in FROM and JOIN clauses. Always give an alias, and make it different from the table name. Write JXTAB(...) alone: do not repeat the alias after it.
+- JXCOL(alias:field) replaces every field reference, in any clause (SELECT, ON, WHERE, GROUP BY, ORDER BY). JXCOL(alias:*) means all the fields of that table.
+- JXCONCAT(a, b, ...) concatenates strings. Do not use || or +.
+- JXDATEDIFF(date1, date2) is the number of days from date1 to date2, that is date2 minus date1: positive when date2 is later, negative when it is earlier. Use it for every difference between two dates (days late, days left, age in days), never the date functions of the engine. The arguments are fields written with JXCOL or literals like '20261231', never other functions or expressions. If a date is empty (NULL, '' or '00000000') the result is NULL, so a condition on the result already leaves out the empty dates. An optional third argument, the unit, written bare without quotes, gives the complete months or years elapsed: JXDATEDIFF(date1, date2, month) or year (day is the default). For a difference that includes times use JXDATEDIFF(date1, time1, date2, time2, unit) with unit second (the default), minute or hour, and an empty time counts as midnight; for days always use the form with only the two dates.
+- For substrings use the standard SUBSTRING(string, start, length): always three arguments, positions start from 1, and the third argument is the number of characters, not the last position. Never use SUBSTR or the FROM ... FOR form, because the engines differ.
+- Comparisons on text must not depend on upper or lower case, because the engines differ and people type names in any case: when the question gives a name, a code or a word to look for, compare UPPER(field) with the value written in upper case, for example UPPER(JXCOL(a:name)) LIKE '%ROSSI%'. Use LIKE with % when the question gives only a part of the text, = when it gives a whole code.
+- Fields of type L (logical) are stored as one character: '1' means true, any other value or NULL means false. For true write JXCOL(a:field) = '1'; for false write (JXCOL(a:field) <> '1' OR JXCOL(a:field) IS NULL). Never compare a logical field with 0, 1, TRUE or FALSE.
+- Fields of type D (date) are stored as text of 8 characters in the form YYYYMMDD, for example '20261231'. Compare them with string literals of that form, never with DATE '...' or with date functions, and never with a number. To measure the distance between two dates use JXDATEDIFF. A date is empty if it is NULL, '' or '00000000'. When the question gives only an upper limit (before, until, by the end of), also add JXCOL(a:field) > '00000000', otherwise the empty dates are included; a lower limit already excludes them. To look for a missing date write (JXCOL(a:field) IS NULL OR JXCOL(a:field) = '' OR JXCOL(a:field) = '00000000'); for a date that is present write the opposite.
+- Fields of type O (time) are stored as text of 6 characters in the form HHMMSS, for example '235959' (hours from 00 to 23). Compare them with string literals of that form, never with TIME '...' or with time functions, and never with a number. There is no empty time: NULL, '' and '000000' all mean midnight. So when the question looks for times before a limit or at midnight, add the NULL and blank cases: (JXCOL(a:field) IS NULL OR JXCOL(a:field) = '' OR JXCOL(a:field) <= '080000'); for times after a limit no special case is needed.
+- Everything else is standard SQL.
+- Row limits (LIMIT, TOP, FETCH FIRST, ROWNUM) depend on the database engine and are not supported: never write them, and ignore any number of rows asked in the question (the 10 in "the last 10 invoices"). If the question asks for the last or most recent rows, order the result in descending order by the most meaningful date or progressive field of the main table (ORDER BY ... DESC); if it asks for the first or oldest rows, order in ascending order. If there is no such field, do not add any ordering.
+
+TXT;
+return ($txt);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_4() {
+	/* Blocks of the tables, read from the file jxnlq_structure (made by jxnlq_build).
+	   Result: array table name => text of its block (the header line "name  pk(...) topics(...)"
+	   and the indented lines of its fields). */
+	$app       = $_SESSION['o2_app'];
+	$file_path = $app->dir_data . 'jxnlq_structure';
+	$blocks    = array();
+	if (is_file($file_path)) {
+		$current = '';
+		foreach (file($file_path, FILE_IGNORE_NEW_LINES) as $line) {
+			/* header line of a table: a name followed by two spaces and pk( or uk( or topics( */
+			if (preg_match('/^([a-z0-9_]+)  (pk|uk|topics)\(/', $line, $m)) {
+				$current = $m[1];
+				$blocks[$current] = $line;
+				}
+			/* a line that starts with two spaces is a field of the current table */
+			else if ($current != '' && substr($line, 0, 2) == '  ') {
+				$blocks[$current] .= "\n" . $line;
+				}
+			}
+		}
+return ($blocks);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_5() {
+	/* Opening text of the structure section: the lines of jxnlq_structure that come before
+	   the first table (the title, how to read the blocks, the types). */
+	$app       = $_SESSION['o2_app'];
+	$file_path = $app->dir_data . 'jxnlq_structure';
+	$lines     = array();
+	if (is_file($file_path)) {
+		foreach (file($file_path, FILE_IGNORE_NEW_LINES) as $line) {
+			/* the first table header ends the opening text */
+			if (preg_match('/^[a-z0-9_]+  (pk|uk|topics)\(/', $line)) {
+				break;
+				}
+			$lines[] = $line;
+			}
+		}
+	$txt = implode("\n", $lines) . "\n";
+return ($txt);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_6() {
+	/* Index of the search words. Result: word => (table => weight). Two sources:
+	   1. the topics(...) of each block: weight 1 for the table;
+	   2. the words of the descriptions of the allowed values of the fields, that is the part in
+	      square brackets of the field lines (tipodoc [1=1. Fattura,3=3. Ordine] gives fattura and
+	      ordine). The same list of values (the same data model) is in many tables, so the weight
+	      of a table is 1 + the number of relations that point to it: the central tables
+	      (doc_testate, anagrafiche_cli_for) weigh more than the tables that only use the list as
+	      a parameter. If a word is in several fields of the same table the highest weight counts.
+	   Words are lowercase and without accents, like the question (see expression 7). A word of
+	   the values that is another form of a known word (documento / documenti: same beginning of
+	   at least 4 letters and at most 2 letters left in each) is stored under the known word, so
+	   a question word finds the tables of all the forms. Known words: the topics of the file
+	   (variable topics) and the value words met before. */
+	$blocks  = o2val('prg§_§var','blocks');
+	$topics  = o2val('prg§_§var','topics');
+	$rels    = o2val('prg§_§var','rels');
+	/* accented letters (UTF-8: two bytes each), lower and upper case, replaced by the plain letter */
+	$accents = array("\xC3\xA0" => 'a', "\xC3\x80" => 'a', "\xC3\xA8" => 'e', "\xC3\x88" => 'e',
+	                 "\xC3\xA9" => 'e', "\xC3\x89" => 'e', "\xC3\xAC" => 'i', "\xC3\x8C" => 'i',
+	                 "\xC3\xB2" => 'o', "\xC3\x92" => 'o', "\xC3\xB9" => 'u', "\xC3\x99" => 'u');
+
+	/* number of relations that point to each table (the table is the "one" side) */
+	$pointed = array();
+	foreach ($rels as $rel) {
+		if (!isset($pointed[$rel[1]])) {
+			$pointed[$rel[1]] = 0;
+			}
+		$pointed[$rel[1]]++;
+		}
+
+	/* known words, grouped by their first 4 letters (only a word with the same first 4 letters
+	   can be another form of it) */
+	$known = array();
+	foreach ($topics as $topic) {
+		if (strlen($topic) >= 4) {
+			$known[substr($topic, 0, 4)][] = $topic;
+			}
+		}
+
+	$index = array();
+	foreach ($blocks as $table => $block) {
+		$lines = explode("\n", $block);
+
+		/* ____ 1. topics: they are on the first line of the block, topics(a, b, c) ___ */
+		if (preg_match('/topics\(([^)]*)\)/', $lines[0], $m)) {
+			foreach (explode(',', $m[1]) as $topic) {
+				$topic = strtolower(strtr(trim($topic), $accents));
+				if ($topic != '') {
+					$index[$topic][$table] = 1;
+					}
+				}
+			}
+
+		/* ____ 2. words of the allowed values: field lines "  name type [v=text,v=text]" ___ */
+		$weight = 1 + (isset($pointed[$table]) ? $pointed[$table] : 0);
+		foreach ($lines as $line) {
+			if (!preg_match('/^  \S+ \S+ \[(.*)\]$/', $line, $m)) {
+				continue;
+				}
+			/* the values are separated by commas, but a text may contain a comma: a piece with
+			   an equal sign starts a new value, a piece without it continues the previous one */
+			$texts = array();
+			foreach (explode(',', $m[1]) as $piece) {
+				if (strpos($piece, '=') !== false) {
+					$texts[] = substr($piece, strpos($piece, '=') + 1);
+					}
+				else if (count($texts)) {
+					$texts[count($texts) - 1] .= ' ' . $piece;
+					}
+				}
+			foreach ($texts as $text) {
+				$text = strtolower(strtr($text, $accents));
+				foreach (preg_split('/[^a-z]+/', $text) as $word) {
+					if (strlen($word) < 3) {
+						continue;
+						}
+					/* another form of a known word? then use the known one; otherwise it is a new known word */
+					if (strlen($word) >= 4) {
+						$start = substr($word, 0, 4);
+						$found = '';
+						if (isset($known[$start])) {
+							foreach ($known[$start] as $k) {
+								$common  = 4;
+								$shorter = min(strlen($word), strlen($k));
+								while ($common < $shorter && $word[$common] == $k[$common]) {
+									$common++;
+									}
+								if (strlen($word) - $common <= 2 && strlen($k) - $common <= 2) {
+									$found = $k;
+									break;
+									}
+								}
+							}
+						if ($found == '') {
+							$known[$start][] = $word;
+							}
+						else {
+							$word = $found;
+							}
+						}
+					if (!isset($index[$word][$table]) || $index[$word][$table] < $weight) {
+						$index[$word][$table] = $weight;
+						}
+					}
+				}
+			}
+		}
+return ($index);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_7() {
+	/* Words of the question, of its translation and of the active concepts, and the topic that each one finds.
+	   Result: array('question' => ..., 'translation' => ..., 'concepts' => ...), each one a list
+	   word => topic found, or '' if the word finds no topic. The topic is the one of the index, not the word
+	   as typed. A stop word or a number is not in the list at all.
+	   The translation is empty (so its list is empty) until the LLM has translated the question, see step 16
+	   of the action. This expression runs twice: before and after the translation.
+	   The topics come from the file jxnlq_topics (made by jxnlq_build), see expression 16.
+	   1. the text is normalized: lowercase, no accents, only letters and digits;
+	   2. stop words (articles, prepositions, "show me"...) and numbers are dropped;
+	   3. a word shorter than 4 letters must be identical to a topic; a longer one may differ by
+	      a few letters (typing mistakes), the more tolerant the longer the word is:
+	      similarity = 1 - levenshtein / length of the longer; minimum 0.80 for 4-5 letters,
+	      0.75 for 6-8 letters, 0.70 for 9 or more. PROVISIONAL values, to tune with real questions. */
+	$question = o2val('prg§_§var','question');
+	/* words to match: the words of the file and the words of the index (the index has also
+	   the words of the values of the fields, which are not in the file) */
+	$topics   = array_values(array_unique(array_merge(o2val('prg§_§var','topics'), array_keys(o2val('prg§_§var','index')))));
+	$known    = array_flip($topics);
+	$accents  = array("\xC3\xA0" => 'a', "\xC3\x80" => 'a', "\xC3\xA8" => 'e', "\xC3\x88" => 'e',
+	                 "\xC3\xA9" => 'e', "\xC3\x89" => 'e', "\xC3\xAC" => 'i', "\xC3\x8C" => 'i',
+	                 "\xC3\xB2" => 'o', "\xC3\x92" => 'o', "\xC3\xB9" => 'u', "\xC3\x99" => 'u');
+	$stop = array_flip(explode(' ', 'il lo la i gli le un uno una di a da in con su per tra fra e ed o ma che chi cui non mi ti ci si del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle nel nello nella nei negli nelle sul sullo sulla sui sugli sulle quanti quante quanto quanta quale quali dammi dimmi mostra mostrami elenca elencami elenco lista fammi voglio vorrei ho ha hanno sono e era stato tutti tutte tutto tutta ogni dove come quando the of an and or on at to for from by with me show give all every each what which who how many much where when is are was were do does have has had my our your their this that these those find get'));
+
+	/* three groups of words, matched in the same way: those of the question, those of its translation and
+	   those added by the active concepts (their topics, variable extra) */
+	/* the translation was written by the LLM in the encoding of the application: it is brought to UTF-8 like the
+	   question; only its first 300 characters count (a real translation is much shorter) */
+	$translation = jx_encode(substr(trim(o2val('prg§_§var','translation')), 0, 300), 'utf-8');
+	$groups = array('question' => $question, 'translation' => $translation, 'concepts' => o2val('prg§_§var','extra'));
+	$result = array();
+	foreach ($groups as $group => $source) {
+		$text = strtolower(strtr($source, $accents));
+		$text = preg_replace('/[^a-z0-9]+/', ' ', $text);
+		$matched = array();
+		foreach (explode(' ', trim($text)) as $word) {
+			if ($word == '' || isset($stop[$word]) || ctype_digit($word)) {
+				continue;
+				}
+			$len  = strlen($word);
+			$best = '';
+			if (isset($known[$word])) {
+				$best = $word;
+				}
+			else if ($len >= 4) {
+				$min      = ($len <= 5 ? 0.80 : ($len <= 8 ? 0.75 : 0.70));
+				$best_sim = 0;
+				foreach ($topics as $topic) {
+					$longer = max($len, strlen($topic));
+					/* levenshtein is never lower than the difference of the lengths: skip the topics
+					   that cannot reach the minimum, without computing it */
+					if (1 - abs($len - strlen($topic)) / $longer < $min) {
+						continue;
+						}
+					$sim = 1 - levenshtein($word, $topic) / $longer;
+					if ($sim >= $min && $sim > $best_sim) {
+						$best     = $topic;
+						$best_sim = $sim;
+						}
+					}
+				}
+			/* the word and the topic it found ('' if none): the question needs to know which words found nothing */
+			$matched[$word] = $best;
+			}
+		$result[$group] = $matched;
+		}
+return ($result);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_8() {
+	/* Tables selected (the "S" tables). Each matched topic gives to every table that has it a score of
+	   1 / (number of tables that have it): a rare topic weighs more than a common one (the weights of
+	   the tables are used for the words of the values of the fields, see the index). There are two
+	   rankings. In the first one the question and its translation compete together: the scores of the two
+	   searches are SUMMED for each table (a table found by both weighs more) and the tables share ONE
+	   limit. The active concepts have their own ranking, so that the topics of a concept do not push out
+	   the tables called by the question: with an active concept 5 tables come from the question and up to 5
+	   from the concept (10 at most); without concepts the best 8 of the question (PROVISIONAL numbers,
+	   8 chosen on 2026-10-19; 5+5 on 2026-10-20). Ties in alphabetical order.
+	   Result: plain list of table names. */
+	$matched = o2val('prg§_§var','matched');
+	$index   = o2val('prg§_§var','index');
+	/* the groups of words that feed each ranking */
+	$rankings = array('question' => array('question', 'translation'), 'concepts' => array('concepts'));
+	$ranked   = array();
+	foreach ($rankings as $ranking => $groups) {
+		$score = array();
+		foreach ($groups as $group) {
+			/* the topics found by this group, each one once (two words can find the same topic) */
+			$topics_group = array_unique(array_values($matched[$group]));
+			foreach ($topics_group as $topic) {
+				/* a word that found no topic (''), or a topic of the file that no table has (file and
+				   structure out of step): ignored */
+				if ($topic === '' || !isset($index[$topic])) {
+					continue;
+					}
+				/* every matched word gives 1 point, shared among its tables in proportion to their weight */
+				$weights = $index[$topic];
+				$sum     = array_sum($weights);
+				foreach ($weights as $table => $weight) {
+					if (!isset($score[$table])) {
+						$score[$table] = 0;
+						}
+					$score[$table] += $weight / $sum;
+					}
+				}
+			}
+		$names  = array_keys($score);
+		$values = array_values($score);
+		/* highest score first, then by name */
+		array_multisort($values, SORT_DESC, $names, SORT_ASC);
+		$ranked[$ranking] = $names;
+		}
+	$from_concepts = count($ranked['concepts']);
+	$selected      = array_slice($ranked['question'], 0, ($from_concepts ? 5 : 8));
+	foreach ($ranked['concepts'] as $name) {
+		if (count($selected) >= 10) {
+			break;
+			}
+		if (!in_array($name, $selected)) {
+			$selected[] = $name;
+			}
+		}
+return ($selected);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_9() {
+	/* Relations, read from the file jxnlq_relations (made by jxnlq_build).
+	   Result: list of rows array(from table, to table, key level, text of the line). */
+	$app       = $_SESSION['o2_app'];
+	$file_path = $app->dir_data . 'jxnlq_relations';
+	$rels      = array();
+	if (is_file($file_path)) {
+		foreach (file($file_path, FILE_IGNORE_NEW_LINES) as $line) {
+			/* a relation line starts with: from > to [level] */
+			if (preg_match('/^(\S+) > (\S+) \[(\d)\]/', $line, $m)) {
+				$rels[] = array($m[1], $m[2], (int) $m[3], $line);
+				}
+			}
+		}
+return ($rels);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_10() {
+	/* Tables added to the selected ones (the "A" tables): those that a selected table refers to
+	   by a level 0 relation (declared foreign key), that is its "parents". The tables that refer
+	   to a selected table (its "children") are NOT added: central tables such as doc_serie or
+	   anagrafiche_cli_for have dozens of them and the prompt would grow to 70-80 KB (decided
+	   2026-10-19). Only tables that exist in the structure file.
+	   Result: plain list of table names. */
+	$selected = array_flip(o2val('prg§_§var','selected'));
+	$rels     = o2val('prg§_§var','rels');
+	$blocks   = o2val('prg§_§var','blocks');
+	$added    = array();
+	foreach ($rels as $rel) {
+		list($from, $to, $level) = $rel;
+		if ($level != 0) {
+			continue;
+			}
+		if (isset($selected[$from]) && !isset($selected[$to]) && isset($blocks[$to])) {
+			$added[$to] = true;
+			}
+		}
+	$list = array_keys($added);
+return ($list);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_11() {
+	/* Structure section of the prompt: opening text and the blocks of the selected and added
+	   tables, in the order of the file. */
+	$blocks = o2val('prg§_§var','blocks');
+	$wanted = array_flip(array_merge(o2val('prg§_§var','selected'), o2val('prg§_§var','added')));
+	$parts  = array(rtrim(o2val('prg§_§var','preamble')));
+	foreach ($blocks as $table => $block) {
+		if (isset($wanted[$table])) {
+			$parts[] = $block;
+			}
+		}
+	$txt = implode("\n", $parts) . "\n";
+return ($txt);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_12() {
+	/* Relations section of the prompt: the relations between two tables that are in the prompt.
+	   Rule: if at least one of the two is a selected table (S) all the key levels are taken;
+	   if both are added tables (A) only level 0. */
+	$selected = array_flip(o2val('prg§_§var','selected'));
+	$added    = array_flip(o2val('prg§_§var','added'));
+	$rels     = o2val('prg§_§var','rels');
+	$lines    = array('## Relations');
+	foreach ($rels as $rel) {
+		list($from, $to, $level, $line) = $rel;
+		$from_in = isset($selected[$from]) || isset($added[$from]);
+		$to_in   = isset($selected[$to]) || isset($added[$to]);
+		if (!$from_in || !$to_in) {
+			continue;
+			}
+		$has_selected = isset($selected[$from]) || isset($selected[$to]);
+		if ($has_selected || $level == 0) {
+			$lines[] = $line;
+			}
+		}
+	$txt = implode("\n", $lines) . "\n";
+return ($txt);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_13() {
+	/* The prompt: introduction, JXSQL rules, examples, tables, relations, concepts (if any), then the task and the question.
+	   If no table was selected the prompt is empty: the caller decides what to do. */
+	$prompt = '';
+	/* Today's date, calculated at every call (the LLM does not know it): it is needed for questions like
+	   "this year" or "last month". The year is also given as a range, to avoid mistakes on the dates. */
+	$today = 'Today is ' . date('j F Y') . ' (' . date('Ymd') . ' in the form of the date fields). Use it for expressions such as today, this year, last month: '
+	       . "for example this year goes from '" . date('Y') . "0101' to '" . date('Y') . "1231'.\n";
+	if (count(o2val('prg§_§var','selected')) > 0) {
+		$parts = array(o2val('prg§_§var','intro'), o2val('prg§_§var','jxsql'), o2val('prg§_§var','examples'), o2val('prg§_§var','structure'), o2val('prg§_§var','relations'), o2val('prg§_§var','concepts_text'),
+		               $today,
+		               "## Task\nAnswer with one JXSQL query and nothing else.\n\n## Question\n" . o2val('prg§_§var','question'));
+		$prompt = str_replace("\r\n", "\n", implode("\n", $parts));
+		}
+return ($prompt);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_16() {
+	/* List of the topics of the application, read from the file jxnlq_topics in the data folder
+	   (one word per line, lowercase, no accents; made by jxnlq_build, which is the only program
+	   that writes it). This program never builds it: if it is missing the list is empty.
+	   Result: plain list of words. */
+	$app       = $_SESSION['o2_app'];
+	$file_path = $app->dir_data . 'jxnlq_topics';
+	$topics    = array();
+	if (is_file($file_path)) {
+		foreach (file($file_path, FILE_IGNORE_NEW_LINES) as $line) {
+			/* a good line is one word of letters; anything else is ignored */
+			if (preg_match('/^[a-z]+$/', $line)) {
+				$topics[] = $line;
+				}
+			}
+		}
+return ($topics);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_15() {
+
+return (o2val('prg§_§var','prompt'));
+	} //|o2_fine_exp|
+function jxnlq_prompt_exp_17() {
+	/* Concepts, read from TWO files of the data folder, which live side by side and are never edited
+	   together (each one has its own life, they do not know about each other):
+	   - jxnlq_concepts: STANDARD, distributed with the application (a release replaces it whole);
+	   - jxnlq_concepts_local: written by the Teach of this installation (a release never touches it).
+	   A missing file is not an error: no concepts from it. Never touched by jxnlq_build.
+	   Both have the same format: one entry per concept, one line per item: "concept: name",
+	   "words: w1, w2, ...", "topics: t1, t2, ..." (topics of the application that identify its tables),
+	   "meaning: text", "hint: text"; a new "concept:" line starts the next entry. The files are UTF-8.
+	   NO merge here: the entries of the standard file come first, then those of the local file, all kept.
+	   The choice between a standard and a local concept with the same name is made by expression 18,
+	   only among the concepts that are active for the question.
+	   Result: list of entries array(concept, words, meaning, hint), standard ones first. */
+	$app     = $_SESSION['o2_app'];
+	$all     = array();
+	/* standard first, local after (the order matters to expression 18) */
+	foreach (array('jxnlq_concepts', 'jxnlq_concepts_local') as $file_name) {
+		$file_path = $app->dir_data . $file_name;
+		$entries   = array();
+		$current   = array();
+		if (is_file($file_path)) {
+			foreach (file($file_path, FILE_IGNORE_NEW_LINES) as $line) {
+				if (preg_match('/^(concept|words|topics|meaning|hint):\\s*(.*)$/', rtrim($line), $m)) {
+					if ($m[1] == 'concept' && count($current)) {
+						$entries[] = $current;
+						$current   = array();
+						}
+					$current[$m[1]] = trim($m[2]);
+					}
+				}
+			if (count($current)) {
+				$entries[] = $current;
+				}
+			}
+		foreach ($entries as $entry) {
+			$all[] = $entry;
+			}
+		}
+return ($all);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_18() {
+	/* Active concepts: those that have a word (or a phrase, all its words) in the question.
+	   Two words are the same when they have a common beginning of at least 4 letters and each has at
+	   most 2 letters left (pagata/pagate/pagato: same rule as the topics); shorter words must be equal.
+	   The two files (standard, local) are selected here by words, each entry on its own. Only then, among
+	   the ACTIVE ones, a local entry with the same name as an active standard entry replaces it (the
+	   concepts come standard first, so the later one overwrites in $active): if only one of the two is
+	   active, that one is used. Entries with different names are all kept, even with the same words.
+	   Result: concept name => entry (only the entries with words and meaning). */
+	$accents = array("\xC3\xA0" => 'a', "\xC3\x80" => 'a', "\xC3\xA8" => 'e', "\xC3\x88" => 'e',
+	                 "\xC3\xA9" => 'e', "\xC3\x89" => 'e', "\xC3\xAC" => 'i', "\xC3\x8C" => 'i',
+	                 "\xC3\xB2" => 'o', "\xC3\x92" => 'o', "\xC3\xB9" => 'u', "\xC3\x99" => 'u');
+	$text   = strtolower(strtr(o2val('prg§_§var','question'), $accents));
+	$qwords = array_filter(explode(' ', preg_replace('/[^a-z0-9]+/', ' ', $text)));
+	$active = array();
+	foreach (o2val('prg§_§var','concepts') as $c) {
+		if (empty($c['concept']) || empty($c['words']) || empty($c['meaning'])) {
+			continue;
+			}
+		$hit = false;
+		foreach (explode(',', $c['words']) as $phrase) {
+			$ptext  = strtolower(strtr($phrase, $accents));
+			$pwords = array_filter(explode(' ', preg_replace('/[^a-z0-9]+/', ' ', $ptext)));
+			if (!count($pwords)) {
+				continue;
+				}
+			/* the phrase counts if every one of its words is in the question */
+			$all = true;
+			foreach ($pwords as $pw) {
+				$found = false;
+				foreach ($qwords as $qw) {
+					$same = ($pw == $qw);
+					if (!$same && strlen($pw) >= 4 && strlen($qw) >= 4) {
+						$cp = 0;
+						while ($cp < strlen($pw) && $cp < strlen($qw) && $pw[$cp] == $qw[$cp]) {
+							$cp++;
+							}
+						$same = ($cp >= 4 && strlen($pw) - $cp <= 2 && strlen($qw) - $cp <= 2);
+						}
+					if ($same) {
+						$found = true;
+						break;
+						}
+					}
+				if (!$found) {
+					$all = false;
+					break;
+					}
+				}
+			if ($all) {
+				$hit = true;
+				break;
+				}
+			}
+		if ($hit) {
+			$active[$c['concept']] = $c;
+			}
+		}
+return ($active);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_19() {
+	/* Words that the active concepts add to the question to choose the tables: the "topics" of the
+	   entry, which are topics of the application chosen with the user (for example "coge",
+	   "registrazione"), so they select tables exactly like the words of the question. The meaning is
+	   not used (its common words, "exists", "same", "date"..., brought noise) and neither the hint. */
+	$extra = array();
+	foreach (o2val('prg§_§var','active') as $c) {
+		if (!empty($c['topics'])) {
+			$extra[] = str_replace(',', ' ', $c['topics']);
+			}
+		}
+return (implode(' ', $extra));
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_20() {
+	/* Concepts section of the prompt (empty if no concept is active). */
+	$txt = '';
+	$active = o2val('prg§_§var','active');
+	if (count($active)) {
+		$lines = array('## Concepts', 'Definitions given by the users of the application. When the question contains one of these concepts, use its definition.');
+		foreach ($active as $name => $c) {
+			$lines[] = '- ' . $name . ': ' . $c['meaning'] . (empty($c['hint']) ? '' : ' ' . $c['hint']);
+			}
+		$txt = implode("\n", $lines) . "\n";
+		}
+return ($txt);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_21() {
+	/* Coverage of the question: the percentage (0 to 100, as text) of its significant words that found something.
+	   A word is covered if it found a topic (variable matched, group question) or if it is one of the words of
+	   an active concept. Not counted: stop words and numbers (they are not in matched), and the words that
+	   look like a name or a value, that is those that start with a capital letter and are not the first word
+	   (COOPLAT, Rossi): nobody can expect them among the topics.
+	   If the question has no significant word the coverage is 100 (nothing to translate). */
+	$accents = array("\xC3\xA0" => 'a', "\xC3\x80" => 'a', "\xC3\xA8" => 'e', "\xC3\x88" => 'e',
+	                 "\xC3\xA9" => 'e', "\xC3\x89" => 'e', "\xC3\xAC" => 'i', "\xC3\x8C" => 'i',
+	                 "\xC3\xB2" => 'o', "\xC3\x92" => 'o', "\xC3\xB9" => 'u', "\xC3\x99" => 'u');
+	$matched = o2val('prg§_§var','matched');
+
+	/* ____ 1. the words that look like names: normalized like the words of expression 7 ____ */
+	$names = array();
+	$original = preg_split('/[^\pL\pN]+/u', trim(o2val('prg§_§var','question')), -1, PREG_SPLIT_NO_EMPTY);
+	foreach ($original as $position => $word) {
+		/* the first word is not counted: a sentence starts with a capital letter */
+		if ($position == 0) {
+			continue;
+			}
+		if (preg_match('/^\p{Lu}/u', $word)) {
+			$normal = preg_replace('/[^a-z0-9]+/', ' ', strtolower(strtr($word, $accents)));
+			foreach (explode(' ', trim($normal)) as $piece) {
+				$names[$piece] = true;
+				}
+			}
+		}
+
+	/* ____ 2. the words of the active concepts (each phrase of the line words) ____ */
+	$concept_words = array();
+	foreach (o2val('prg§_§var','active') as $concept) {
+		foreach (explode(',', $concept['words']) as $phrase) {
+			$normal = preg_replace('/[^a-z0-9]+/', ' ', strtolower(strtr($phrase, $accents)));
+			foreach (explode(' ', trim($normal)) as $piece) {
+				$concept_words[$piece] = true;
+				}
+			}
+		}
+
+	/* ____ 3. count the words of the question ____ */
+	$total   = 0;
+	$covered = 0;
+	foreach ($matched['question'] as $word => $topic) {
+		if (isset($names[$word])) {
+			continue;
+			}
+		$total++;
+		if ($topic !== '' || isset($concept_words[$word])) {
+			$covered++;
+			}
+		}
+	$percent = 100;
+	if ($total > 0) {
+		$percent = round(100 * $covered / $total);
+		}
+return ((string) $percent);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_22() {
+	/* True if the question must be translated: its coverage is under the limit and the application has a program that
+	   calls the AI (ini parameter ai_caller). The limit is PROVISIONAL (half of the words), to calibrate with real questions. */
+	$limit = 50;
+	$low   = ((int) o2val('prg§_§var','coverage') < $limit);
+	$can   = ($_SESSION['o2_app']->ai_caller !== false);
+return ($low && $can);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_23() {
+	/* Parameter 1 of the AI program: the request to translate the question into the other language (the languages of
+	   reference are only Italian and English). The translation is used only to find more tables, nobody reads it. */
+	$txt = "Translate the following question between Italian and English: if it is written in Italian translate it into English, "
+	     . "if it is written in English translate it into Italian. Keep names, codes and numbers exactly as they are. "
+	     . "Answer ONLY with the translation, on one line, with no comment and no quotes.\n\nQuestion: " . o2val('prg§_§var','question');
+return ($txt);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_24() {
+	/* Name of the program that calls the AI: the ini parameter ai_caller of the application. */
+return ($_SESSION['o2_app']->ai_caller);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_25() {
+	/* True if the AI program reported an error: the translation is then thrown away (the search goes on without it). */
+return (trim(o2val('prg§_§var','translation_error')) !== '');
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_26() {
+	/* True if there is a translation: the words are matched again, now with those of the translation too. */
+return (trim(o2val('prg§_§var','translation')) !== '');
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_27() {
+	/* Empty text: clears the translation (and its error) of the previous question, or a translation with an error. */
+return ('');
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_28() {
+	/* Examples of correct JXSQL queries shown to the LLM (the tables are invented, not from the application). Today two
+	   examples: more significant ones will be added, and this text will become a file editable from outside. */
+	$txt = <<<'TXT'
+Example:
+SELECT JXCOL(c:name), JXCONCAT(JXCOL(o:year), '/', JXCOL(o:number)) AS reference
+FROM JXTAB(customers:c)
+LEFT OUTER JOIN JXTAB(orders:o) ON JXCOL(o:customer_id) = JXCOL(c:id)
+WHERE JXCOL(o:year) = 2026
+
+Example:
+SELECT JXCOL(o:number), JXDATEDIFF(JXCOL(o:due_date), JXCOL(o:delivery_date)) AS days_late
+FROM JXTAB(orders:o)
+WHERE JXDATEDIFF(JXCOL(o:due_date), JXCOL(o:delivery_date)) > 0
+
+TXT;
+return ($txt);
+	} //|o2_fine_exp|
+?>

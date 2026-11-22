@@ -159,6 +159,10 @@ o2jse.dev.addDevMenu = function() {
     o2jse.dev.cMenuDevRoles();
     // _____________________________________________________ Add dev tools to dev menu ___
     o2jse.dev.cMenuDevTools();
+    // ______________________________________________________ Add AI tools to dev menu ___
+    if (o2jse.ai) {
+        o2jse.dev.cMenuDevAI();
+        }
     // _____________________________________________________ Add Janox Support request ___
     /*
     devMenu.addItem("J", "bug_report", "Report a bug", o2jse.dev.bugReport,
@@ -383,6 +387,42 @@ o2jse.dev.cMenuDevTools = function() {
     // __________________________________________________________ Application analysis ___
     t.addItem("P", "app_obscure", "Obscure application", "tools/jxobscure",
               o2jse.rntAlias + "img/jxlock.png");
+
+    };
+
+
+/**
+ * Returns AI Tools panel for development context menu
+ *
+ */
+o2jse.dev.cMenuDevAI = function() {
+
+    if (o2jse.menu.menuList["o2devAI"]) {
+        o2jse.menu.menuList["o2devAI"].clear();
+        }
+    // ______________________________________________________________ Add AI menu item ___
+    o2jse.menu.menuList["o2cmenu_dev"].addItem("M",
+                                               "o2devAI",
+                                               "Whiz",
+                                               "",
+                                               o2jse.rntAlias +"img/jxai_folder.png");
+    var t = o2jse.menu.menuList["o2devAI"];
+    // _____________________________________________________ Natural Language Querying ___
+    if (o2jse.menu.menuList["o2devNLQ"]) {
+        o2jse.menu.menuList["o2devNLQ"].clear();
+        }
+    t.addItem("M",
+              "o2devNLQ",
+              "Natural Language Querying",
+              "",
+              o2jse.rntAlias + "img/jxai_nlq.png");
+    var q = o2jse.menu.menuList["o2devNLQ"];
+    // _______________________________________________________________ Build structure ___
+    q.addItem("P", "nlq_build", "Build", "tools/jxnlq_build",
+              o2jse.rntAlias + "img/jxai_build.png");
+    // ________________________________________________________________ Ask a question ___
+    q.addItem("P", "nlq_test", "Test", "tools/jxnlq_test",
+              o2jse.rntAlias + "img/jxai_query.png");
 
     };
 

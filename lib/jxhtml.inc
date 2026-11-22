@@ -353,6 +353,7 @@ class o2html {
                                         $app->option_get('menu_help') ? '!0' : '!1').
                                      "});\n".
               ($app->profiling ? "o2jse.conf.setProfiling('".$app->profiling."');\n" :'').
+              ($app->ai_caller ? "o2jse.conf.ai();\n" : '').
               ($app->doc_enabled ? "o2jse.conf.doc();\n" : '').
               ($app->run_level == 'DEV' ?
                "o2jse.conf.devel('".$app->developer."');\n".$app->rights_list().

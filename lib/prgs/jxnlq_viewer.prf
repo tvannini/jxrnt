@@ -1,0 +1,212 @@
+<?php
+
+function jxnlq_viewer§§prg§_§var_def($task_prg§_§var) {
+	$task_prg§_§var->righe_vis = 1;
+	$task_prg§_§var->definisci("html", "_o2text");
+		}
+function jxnlq_viewer§§main_form_def($form_main) {
+	$form_main->x(550);
+	$form_main->y(380);
+	$form_main->larghezza(1100);
+	$form_main->altezza(760);
+	$form_main->align_v("Middle");
+	$form_main->align_o("Center");
+	$form_main->titolo("JXNLQ result");
+	$ctrl_btn_close = $form_main->ctrldef("btn_close", "button", "", "", "");
+		$ctrl_btn_close->x(10);
+		$ctrl_btn_close->y(8);
+		$ctrl_btn_close->larghezza(90);
+		$ctrl_btn_close->altezza(30);
+		$ctrl_btn_close->azione("close");
+		$ctrl_btn_close->label("&Close");
+	$ctrl_html_result = $form_main->ctrldef("html_result", "htmlarea", "", "", "");
+		$ctrl_html_result->x(0);
+		$ctrl_html_result->y(45);
+		$ctrl_html_result->larghezza(1100);
+		$ctrl_html_result->altezza(670);
+		$ctrl_html_result->expand("B");
+		$ctrl_html_result->html(jxnlq_viewer_exp_3());
+		}
+
+function jxnlq_viewer§§close_act($o2exe) {
+	$o2exe->s(1) && True && o2act::close()&& $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_viewer§§start_act($o2exe) {
+	$o2exe->s(1) && True && o2act::script(jxnlq_viewer_exp_4()) && $o2exe->e();
+	$o2exe->s(2) && True && o2act::set("prg§_§var", "html", jxnlq_viewer_exp_1()) && $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_viewer_exp_1() {
+	/* Runs the JXSQL query received as parameter 1 and builds the HTML page with the result.
+	   1. only one SELECT is accepted (read only);
+	   1b. the database is the one of the tables written in the query (JXTAB), see step 2 below;
+	   2. the query is parsed by the runtime (jxsql) into the SQL of the engine of the database;
+	      a wrong field or alias is marked by the parser with --WRONG-COL-NAME--;
+	   3. the native SQL is used as a sub-select by o2_gateway::recordset, which applies the row
+	      limit with the syntax of each engine (LIMIT, TOP, FETCH FIRST). NOTE: the ORDER BY of
+	      the query ends up inside the sub-select: MSSQL refuses it without OFFSET 0 ROWS (R33);
+	   4. the rows become an HTML table, with the native SQL below it.
+	   Result: the whole HTML page. A problem is shown as a message in the page.
+	   $message is empty while all is fine: a step runs only if no previous step failed, and
+	   there is one single r-e-t-u-r-n at the end. */
+	$jxsql    = trim(o2par(1));
+	/* the database where the query is parsed and executed: found in step 2 from its tables */
+	$db_id    = '';
+	/* rows shown: one more is read, to know if there are others */
+	$max_rows = 500;
+	$message  = '';
+	$native   = '';
+	$rows     = array();
+	$seconds  = 0;
+
+	/* ____ 1. read only: one SELECT, no semicolon (so no second statement) ___ */
+	if (strtoupper(substr($jxsql, 0, 6)) != 'SELECT' || strpos($jxsql, ';') !== false) {
+		$message = 'Not run: only one SELECT statement is accepted (read only).';
+		}
+
+	/* ____ 2. database: the one of the tables of the query ___
+	   The tables are written as JXTAB(table) or JXTAB(table:alias): the regular expression takes
+	   what follows "JXTAB(" up to the first colon, space or closing parenthesis, i.e. the table
+	   name. Each table belongs to a logical database of the application (o2tab_db). Tables of
+	   different logical databases can be in the same query only if the databases are on the
+	   same server (a single connection runs the query): the parser and the execution use the
+	   database of the first table. */
+	if ($message == '') {
+		preg_match_all('/JXTAB\s*\(\s*([^:)\s]+)/i', $jxsql, $found);
+		$servers = array();
+		foreach ($found[1] as $table) {
+			$db = o2tab_db($table);
+			if ($db === false) {
+				$message = 'Not run: table ' . $table . ' is not defined in the application.';
+				break;
+				}
+			if ($db_id == '') {
+				$db_id = $db;
+				}
+			$servers[o2db_server($db)] = true;
+			}
+		if ($message == '' && $db_id == '') {
+			$message = 'Not run: no table found in the query (JXTAB).';
+			}
+		if ($message == '' && count($servers) > 1) {
+			$message = 'Not run: the tables are on different servers (' . implode(', ', array_keys($servers)) . ').';
+			}
+		}
+	/* ____ 3. parsing ___ */
+	if ($message == '') {
+		try {
+			$native = trim(jxsql($db_id, $jxsql));
+			}
+		catch (Exception $e) {
+			$message = 'Parsing error: ' . strip_tags($e->getMessage());
+			}
+		}
+	if ($message == '' && (strpos($native, '--WRONG-COL-NAME--') !== false || strpos($native, '--PARSE_ERROR--') !== false)) {
+		$message = 'The parser found a wrong name (marker --WRONG-COL-NAME-- or --PARSE_ERROR-- in the SQL below).';
+		}
+
+	/* ____ 4. dataset ___ */
+	if ($message == '') {
+		$server = o2db_server($db_id);
+		$start  = microtime(true);
+		try {
+			/* database and owner are not used: the table is a sub-select */
+			$rows = o2_gateway::recordset(o2dbs_engine($server), o2dbs_name($server), o2dbs_user($server), o2dbs_password($server),
+			                              '', '', '(' . $native . ')', 'q', '*', '', '', $max_rows + 1);
+			}
+		catch (Exception $e) {
+			$message = 'Execution error: ' . strip_tags($e->getMessage());
+			}
+		$seconds = round(microtime(true) - $start, 2);
+		}
+	if ($message == '' && (!is_array($rows) || !count($rows))) {
+		$message = 'No rows.';
+		}
+
+	/* ____ 5. HTML fragment: style and sorting script (no libraries) ___
+	   The text is NOT a whole document: it is the content of the HTML area control of the form,
+	   so it has no html/head/body, and every style rule starts with the class jxnlq of the wrapper
+	   (otherwise the rules would change the whole page of the application). The texts must be in
+	   the encoding of the application (jx_encode without the second parameter), which is also the
+	   one htmlspecialchars must know. */
+	$enc  = $_SESSION['o2_app']->chr_encoding;
+	$page = <<<'TXT'
+<style>
+.jxnlq { width: 100%; height: 100%; overflow: auto; margin: 0; padding: 8px; box-sizing: border-box; color: #404040; }
+.jxnlq, .jxnlq * { font-family: sans-serif; font-size: 12px; }
+.jxnlq table { border-collapse: collapse; }
+.jxnlq th { position: sticky; top: 0; background: #f2f2f2; border: 1px solid #bbbbbb; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+.jxnlq td { border: 1px solid #dddddd; padding: 3px 8px; white-space: nowrap; }
+.jxnlq tr:nth-child(even) td { background: #f9f9f9; }
+.jxnlq .info { margin: 6px 0; color: #606060; }
+.jxnlq .err { margin: 6px 0; color: #b00020; font-weight: bold; }
+.jxnlq pre { background: #f6f6f6; border: 1px solid #dddddd; padding: 8px; white-space: pre-wrap; }
+</style>
+<div class="jxnlq">
+TXT;
+	/* every text goes through jx_encode (to the encoding of the application) and htmlspecialchars */
+	if ($message != '') {
+		$page .= '<div class="err">' . htmlspecialchars(jx_encode((string) $message), ENT_QUOTES | ENT_SUBSTITUTE, $enc) . '</div>' . "\n";
+		}
+	else {
+		$total = count($rows);
+		$rows  = array_slice($rows, 0, $max_rows);
+		$page .= '<div class="info">' . count($rows) . ' rows' . ($total > $max_rows ? ' (first ' . $max_rows . ', there are more)' : '') . ' - ' . $seconds . " s</div>\n";
+		$page .= '<table id="res"><thead><tr>';
+		foreach (array_keys($rows[0]) as $column) {
+			$page .= '<th>' . htmlspecialchars(jx_encode((string) $column), ENT_QUOTES | ENT_SUBSTITUTE, $enc) . '</th>';
+			}
+		$page .= "</tr></thead>\n<tbody>\n";
+		foreach ($rows as $row) {
+			$page .= '<tr>';
+			foreach ($row as $value) {
+				$page .= '<td>' . htmlspecialchars(jx_encode((string) $value), ENT_QUOTES | ENT_SUBSTITUTE, $enc) . '</td>';
+				}
+			$page .= "</tr>\n";
+			}
+		$page .= "</tbody></table>\n";
+		}
+	if ($native != '') {
+		$page .= '<p class="info">Native SQL:</p><pre>' . htmlspecialchars(jx_encode((string) $native), ENT_QUOTES | ENT_SUBSTITUTE, $enc) . "</pre>\n";
+		}
+	/* the script is run by the HTML area right after the code is put in the page, so it starts at
+	   once (there is no page-loaded event to wait for). It has no keyword that gives back a value:
+	   JXOB cuts the PHP expression at it. So: arrow functions with an expression, ternaries. */
+	$page .= <<<'TXT'
+<script>
+var table = document.getElementById('res');
+if (table) {
+	var heads = table.tHead.rows[0].cells;
+	var down  = {};
+	/* a cell text is a number when it is not empty and parseFloat reads it whole */
+	var isNum = s => s !== '' && isFinite(s) && !isNaN(parseFloat(s));
+	function sortBy(col) {
+		var body = table.tBodies[0];
+		var list = Array.prototype.slice.call(body.rows);
+		down[col] = !down[col];
+		var sign = down[col] ? 1 : -1;
+		var txt  = r => r.cells[col].textContent.trim();
+		list.sort((a, b) => (isNum(txt(a)) && isNum(txt(b)) ? parseFloat(txt(a)) - parseFloat(txt(b)) : txt(a).localeCompare(txt(b))) * sign);
+		list.forEach(r => body.appendChild(r));
+		}
+	for (var i = 0; i < heads.length; i++) {
+		heads[i].addEventListener('click', sortBy.bind(null, i));
+		}
+	}
+</script>
+</div>
+TXT;
+return ($page);
+	} //|o2_fine_exp|
+
+function jxnlq_viewer_exp_3() {
+	/* Code of the HTML area control */
+return (o2val('prg§_§var','html'));
+	} //|o2_fine_exp|
+
+function jxnlq_viewer_exp_4() {
+	o2form_maximize('main');
+return (true);
+	} //|o2_fine_exp|
+?>

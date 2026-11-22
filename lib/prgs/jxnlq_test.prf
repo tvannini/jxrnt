@@ -1,0 +1,220 @@
+<?php
+
+function jxnlq_test§§prg§_§var_def($task_prg§_§var) {
+	$task_prg§_§var->righe_vis = 1;
+	$task_prg§_§var->definisci("jxsql", "_o2text");
+	$task_prg§_§var->definisci("llm_error", "_o2text");
+	$task_prg§_§var->definisci("prompt", "_o2text");
+	$task_prg§_§var->definisci("question", "_o2text");
+		}
+function jxnlq_test§§main_form_def($form_main) {
+	$form_main->x(450);
+	$form_main->y(280);
+	$form_main->larghezza(900);
+	$form_main->altezza(560);
+	$form_main->align_o("Center");
+	$form_main->align_v("Middle");
+	$form_main->titolo("JXNLQ test");
+	$ctrl_lbl_question = $form_main->ctrldef("lbl_question", "label", "", "", "");
+		$ctrl_lbl_question->x(10);
+		$ctrl_lbl_question->y(8);
+		$ctrl_lbl_question->larghezza(300);
+		$ctrl_lbl_question->altezza(18);
+		$ctrl_lbl_question->label("Question in natural language:");
+	$ctrl_txt_question = $form_main->ctrldef("txt_question", "text", "", "prg§_§var", "question");
+		$ctrl_txt_question->x(10);
+		$ctrl_txt_question->y(28);
+		$ctrl_txt_question->larghezza(880);
+		$ctrl_txt_question->altezza(50);
+		$ctrl_txt_question->expand("H");
+	$ctrl_btn_send = $form_main->ctrldef("btn_send", "button", "", "", "");
+		$ctrl_btn_send->x(10);
+		$ctrl_btn_send->y(88);
+		$ctrl_btn_send->larghezza(80);
+		$ctrl_btn_send->altezza(26);
+		$ctrl_btn_send->azione("send");
+		$ctrl_btn_send->label("&Send");
+	$ctrl_btn_run = $form_main->ctrldef("btn_run", "button", "", "", "");
+		$ctrl_btn_run->x(100);
+		$ctrl_btn_run->y(88);
+		$ctrl_btn_run->larghezza(80);
+		$ctrl_btn_run->altezza(26);
+		$ctrl_btn_run->azione("run");
+		$ctrl_btn_run->label("&Run");
+	$ctrl_btn_teach = $form_main->ctrldef("btn_teach", "button", "", "", "");
+		$ctrl_btn_teach->x(190);
+		$ctrl_btn_teach->y(88);
+		$ctrl_btn_teach->larghezza(80);
+		$ctrl_btn_teach->altezza(26);
+		$ctrl_btn_teach->azione("teach");
+		$ctrl_btn_teach->label("&Teach...");
+	$ctrl_btn_close = $form_main->ctrldef("btn_close", "button", "", "", "");
+		$ctrl_btn_close->x(280);
+		$ctrl_btn_close->y(88);
+		$ctrl_btn_close->larghezza(80);
+		$ctrl_btn_close->altezza(26);
+		$ctrl_btn_close->azione("close");
+		$ctrl_btn_close->label("&Close");
+	$ctrl_lbl_prompt = $form_main->ctrldef("lbl_prompt", "label", "", "", "");
+		$ctrl_lbl_prompt->x(10);
+		$ctrl_lbl_prompt->y(125);
+		$ctrl_lbl_prompt->larghezza(430);
+		$ctrl_lbl_prompt->altezza(18);
+		$ctrl_lbl_prompt->expand("H");
+		$ctrl_lbl_prompt->label("Prompt built by jxnlq_prompt:");
+	$ctrl_txt_prompt = $form_main->ctrldef("txt_prompt", "text", "", "prg§_§var", "prompt");
+		$ctrl_txt_prompt->x(10);
+		$ctrl_txt_prompt->y(145);
+		$ctrl_txt_prompt->larghezza(430);
+		$ctrl_txt_prompt->altezza(330);
+		$ctrl_txt_prompt->expand("B");
+		$ctrl_txt_prompt->modificabile(jxnlq_test_exp_4());
+	$ctrl_lbl_jxsql = $form_main->ctrldef("lbl_jxsql", "label", "", "", "");
+		$ctrl_lbl_jxsql->x(450);
+		$ctrl_lbl_jxsql->y(125);
+		$ctrl_lbl_jxsql->larghezza(440);
+		$ctrl_lbl_jxsql->altezza(18);
+		$ctrl_lbl_jxsql->expand("H");
+		$ctrl_lbl_jxsql->label("JXSQL written by the LLM:");
+	$ctrl_txt_jxsql = $form_main->ctrldef("txt_jxsql", "text", "", "prg§_§var", "jxsql");
+		$ctrl_txt_jxsql->x(450);
+		$ctrl_txt_jxsql->y(145);
+		$ctrl_txt_jxsql->larghezza(440);
+		$ctrl_txt_jxsql->altezza(330);
+		$ctrl_txt_jxsql->expand("B");
+		$ctrl_txt_jxsql->modificabile(jxnlq_test_exp_11());
+		}
+
+function jxnlq_test§§teach_act($o2exe) {
+	$o2exe->s(1) && (jxnlq_test_exp_16() || $o2exe->e()) && o2act::call("tools/jxnlq_teach", False, jxnlq_test_exp_12(), jxnlq_test_exp_1(), jxnlq_test_exp_9()) && $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_test§§close_act($o2exe) {
+	$o2exe->s(1) && True && o2act::close()&& $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_test§§start_act($o2exe) {
+	$o2exe->s(1) && True && o2act::script(jxnlq_test_exp_8()) && $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_test§§run_act($o2exe) {
+	$o2exe->s(1) && True && o2act::call("tools/jxnlq_viewer", False, jxnlq_test_exp_9()) && $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_test§§send_act($o2exe) {
+	$o2exe->s(1) && True && o2act::call("tools/jxnlq_prompt", False, jxnlq_test_exp_1(), "prg§_§var§§prompt") && $o2exe->e();
+	$o2exe->s(2) && (jxnlq_test_exp_2() || $o2exe->e()) && o2act::set("prg§_§var", "jxsql", jxnlq_test_exp_7()) && $o2exe->e();
+	$o2exe->s(3) && (jxnlq_test_exp_2() || $o2exe->e()) && o2act::set("prg§_§var", "prompt", jxnlq_test_exp_3()) && $o2exe->e();
+	$o2exe->s(4) && (jxnlq_test_exp_22() || $o2exe->e()) && o2act::call(jxnlq_test_exp_20(), False, jxnlq_test_exp_12(), "prg§_§var§§jxsql", "prg§_§var§§llm_error") && $o2exe->e();
+	$o2exe->s(5) && (jxnlq_test_exp_23() || $o2exe->e()) && o2act::set("prg§_§var", "llm_error", jxnlq_test_exp_21()) && $o2exe->e();
+	$o2exe->s(6) && (jxnlq_test_exp_17() || $o2exe->e()) && o2act::set("prg§_§var", "jxsql", jxnlq_test_exp_5()) && $o2exe->e();
+	$o2exe->s(7) && (jxnlq_test_exp_18() || $o2exe->e()) && o2act::set("prg§_§var", "jxsql", jxnlq_test_exp_19()) && $o2exe->e();
+	$o2exe->s(8) && (jxnlq_test_exp_24() || $o2exe->e()) && o2act::call("tools/jxnlq_teach", False, jxnlq_test_exp_12(), jxnlq_test_exp_1(), jxnlq_test_exp_9()) && $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_test_exp_1() {
+	/* Parameter 1 of jxnlq_prompt: the question typed by the user. */
+return (o2val('prg§_§var','question'));
+	} //|o2_fine_exp|
+
+function jxnlq_test_exp_2() {
+	/* True if jxnlq_prompt returned nothing (it returns an empty prompt when no table matches). */
+return (o2val('prg§_§var','prompt') === '');
+	} //|o2_fine_exp|
+
+function jxnlq_test_exp_3() {
+	
+return ("No table found for this question (or the files made by jxnlq_build are missing: run it).");
+	} //|o2_fine_exp|
+
+function jxnlq_test_exp_4() {
+	/* The prompt and the answer are read only. */
+return (false);
+	} //|o2_fine_exp|
+
+function jxnlq_test_exp_5() {
+	/* The answer of jxnlq_llm is already in the variable jxsql. If the model wrapped the query in a code
+	   block (three backticks) the lines of the fence are removed; the comment lines (starting with two
+	   hyphens) are removed too: the viewer accepts only a query that starts with SELECT. */
+	$answer = trim(o2val('prg§_§var','jxsql'));
+	$answer = preg_replace('/^```[a-z]*\\s*$/m', '', $answer);
+	$answer = trim(preg_replace('/^\\s*--.*$/m', '', $answer));
+return ($answer);
+	} //|o2_fine_exp|
+
+function jxnlq_test_exp_6() {
+	/* True if jxnlq_prompt returned a prompt (the LLM is called only in this case). */
+return ((o2val('prg§_§var','prompt') !== '' && o2val('prg§_§var','prompt') !== jxnlq_test_exp_3()));
+	} //|o2_fine_exp|
+function jxnlq_test_exp_7() {
+	/* Empty text: clears the answer of the previous question. */
+return ('');
+	} //|o2_fine_exp|
+function jxnlq_test_exp_8() {
+	/* The form opens maximized (it fills the browser window; its controls grow with it). */
+	o2form_maximize('main');
+return (true);
+	} //|o2_fine_exp|
+function jxnlq_test_exp_9() {
+	/* Parameter 1 of jxnlq_viewer: the JXSQL query (the field is editable: the query can be changed by hand). */
+return (o2val('prg§_§var','jxsql'));
+	} //|o2_fine_exp|
+
+function jxnlq_test_exp_11() {
+	/* The JXSQL field can be edited: the query of the LLM can be changed by hand and run again with Run. */
+return (true);
+	} //|o2_fine_exp|
+function jxnlq_test_exp_12() {
+	/* Parameter 1 of jxnlq_llm: the prompt built by jxnlq_prompt. */
+return (o2val('prg§_§var','prompt'));
+	} //|o2_fine_exp|
+function jxnlq_test_exp_16() {
+	/* The teach program can be opened if there is a question: with a query it corrects it; with no query
+	   (no table found) it teaches a word that the application does not know. */
+return (trim(o2val('prg§_§var','question')) !== '');
+	} //|o2_fine_exp|
+
+function jxnlq_test_exp_17() {
+	/* True if the LLM was called and answered: the answer is cleaned. */
+return ((o2val('prg§_§var','prompt') !== '' && o2val('prg§_§var','prompt') !== jxnlq_test_exp_3()) && o2zero('prg§_§var','llm_error'));
+	} //|o2_fine_exp|
+
+function jxnlq_test_exp_18() {
+	/* True if the LLM was called and gave an error (parameter 3 of jxnlq_llm). */
+return ((o2val('prg§_§var','prompt') !== '' && o2val('prg§_§var','prompt') !== jxnlq_test_exp_3()) && !o2zero('prg§_§var','llm_error'));
+	} //|o2_fine_exp|
+
+function jxnlq_test_exp_19() {
+	/* The reason why there is no answer is shown in the field of the query. */
+return (o2val('prg§_§var','llm_error'));
+	} //|o2_fine_exp|
+
+function jxnlq_test_exp_20() {
+	/* Name of the program that calls the AI: the ini parameter ai_caller of the application. */
+return ($_SESSION['o2_app']->ai_caller);
+	} //|o2_fine_exp|
+
+function jxnlq_test_exp_21() {
+	
+return ("No AI caller program is set: the parameter ai_caller of the application ini is empty.");
+	} //|o2_fine_exp|
+
+function jxnlq_test_exp_22() {
+	/* True if there is a prompt and the AI caller program is set: the AI is called. */
+return ((o2val('prg§_§var','prompt') !== '' && o2val('prg§_§var','prompt') !== jxnlq_test_exp_3()) && $_SESSION['o2_app']->ai_caller !== false);
+	} //|o2_fine_exp|
+
+function jxnlq_test_exp_23() {
+	/* True if there is a prompt but no AI caller program is set. */
+return ((o2val('prg§_§var','prompt') !== '' && o2val('prg§_§var','prompt') !== jxnlq_test_exp_3()) && $_SESSION['o2_app']->ai_caller === false);
+	} //|o2_fine_exp|
+
+function jxnlq_test_exp_24() {
+	/* True if no table was found for the question (step 2 put the no-table message in the prompt) and the files made by
+	   jxnlq_build exist: the teach program is then opened at once, with the question and no query, so that the user can
+	   teach the word that the application does not know. If the files are missing it is not a word to teach: only the
+	   message is shown (run jxnlq_build). */
+return (jxnlq_test_exp_16() && o2val('prg§_§var','prompt') === jxnlq_test_exp_3() && is_file($_SESSION['o2_app']->dir_data . 'jxnlq_structure'));
+	} //|o2_fine_exp|
+
+?>
