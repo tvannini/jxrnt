@@ -52,6 +52,7 @@ class JXSQLparser {
     protected $JXTAB                 = 'JXTAB';
     protected $JXCOL                 = 'JXCOL';
     protected $JXCONCAT              = 'JXCONCAT';
+    protected $JXDATEDIFF            = 'JXDATEDIFF';
     protected $JXSUBSTRING           = 'JXSUBSTRING';
 
 
@@ -121,6 +122,9 @@ class JXSQLparser {
                 elseif ($stage == 3 && $this->endsWith($sql_buf, $this->JXCONCAT)) {
                     $jxsql_function = $this->JXCONCAT;
                     }
+                elseif ($stage == 3 && $this->endsWith($sql_buf, $this->JXDATEDIFF)) {
+                    $jxsql_function = $this->JXDATEDIFF;
+                    }
                 elseif ($stage == 3 && $this->endsWith($sql_buf, $this->JXSUBSTRING)) {
                     $jxsql_function = $this->JXSUBSTRING;
                     }
@@ -137,22 +141,23 @@ class JXSQLparser {
                         $start_pos      = $c - $func_len;
                         $length         = $end_par - $start_pos + 1;
                         // ___________________________________ Get JXSQL function call ___
-                        $jx_sql_command = substr($sql, $start_pos, $length);
+                        $jx_sql_command = strtolower(substr($sql, $start_pos, $length));
                         // ____________________________________ Execute JXSQL function ___
                         switch ($jxsql_function) {
                             case $this->JXTAB:
-                                $sres.= $this->replace_JXTAB(strtolower($jx_sql_command));
+                                $sres.= $this->replace_JXTAB($jx_sql_command);
                                 break;
                             case $this->JXCOL:
-                                $sres.= $this->replace_JXCOL(strtolower($jx_sql_command));
+                                $sres.= $this->replace_JXCOL($jx_sql_command);
                                 break;
                             case $this->JXCONCAT:
-                                $sres.=
-                                     $this->replace_JXCONCAT(strtolower($jx_sql_command));
+                                $sres.= $this->replace_JXCONCAT($jx_sql_command);
+                                break;
+                            case $this->JXDATEDIFF:
+                                $sres.= $this->replace_JXDATEDIFF($jx_sql_command);
                                 break;
                             case $this->JXSUBSTRING:
-                                $sres.=
-                                  $this->replace_JXSUBSTRING(strtolower($jx_sql_command));
+                                $sres.= $this->replace_JXSUBSTRING($jx_sql_command);
                                 break;
                             }
                         // __________________________ Resuming from closed parenthesis ___
@@ -369,6 +374,158 @@ class JXSQLparser {
 
 
     /**
+     * Replace JXDATEDIFF command
+     *
+     * Use:
+     *   JXDATEDIFF(date1, date2 [, unit])                      -> default unit day
+     *   JXDATEDIFF(date1, time1, date2, time2 [, unit])        -> default unit second
+     *
+     * Optional unit: PHP date() letter or full word (also plural), no quotes, any case:
+     *   dates only   : d day, m month, y year
+     *   dates + times: s second, i minute, h hour, d day
+     * Dates and times are Janox standard text ("YYYYMMDD", "HHMMSS").
+     * Result is negative if date2 comes before date1.
+     */
+    private function replace_JXDATEDIFF($sql) {
+
+        // _______________________________ Extract string in the middle of parenthesis ___
+        $start_pos = strlen($this->JXDATEDIFF);
+        $end_par   = $this->find_corresponding_parenthesis($sql, $start_pos);
+        $inner     = substr($sql, $start_pos + 1, $end_par - $start_pos - 1);
+        if (trim($inner) === '') {
+            return '--PARSE_ERROR--';
+            }
+        // ______ Parameters: 2 or 3 = dates (+unit); 4 or 5 = dates and times (+unit) ___
+        $args = array_map('trim', explode(',', $inner));
+        $n    = count($args);
+        if ($n < 2 || $n > 5) {
+            return '--PARSE_ERROR--';
+            }
+        $with_time = ($n >= 4);
+        $unit_arg  = (($n == 3 || $n == 5) ? array_pop($args) : null);
+        // _____________________________________________________________ Unit and form ___
+        if ($with_time) {
+            $units = array('second' => 's', 'seconds' => 's', 's' => 's',
+                           'minute' => 'i', 'minutes' => 'i', 'i' => 'i',
+                           'hour'   => 'h', 'hours'   => 'h', 'h' => 'h',
+                           'day'    => 'd', 'days'    => 'd', 'd' => 'd');
+            $unit  = 's';
+            }
+        else {
+            $units = array('day'   => 'd', 'days'   => 'd', 'd' => 'd',
+                           'month' => 'm', 'months' => 'm', 'm' => 'm',
+                           'year'  => 'y', 'years'  => 'y', 'y' => 'y');
+            $unit  = 'd';
+            }
+        if ($unit_arg !== null) {
+            // ________________________________ Check that unit is in the allowed list ___
+            $word = strtolower($unit_arg);
+            if (!isset($units[$word])) {
+                return '--PARSE_ERROR--';
+                }
+            $unit = $units[$word];
+            }
+        if ($with_time) {
+            list($d1, $t1, $d2, $t2) = $args;
+            }
+        else {
+            list($d1, $d2) = $args;
+            }
+        $eng = $this->dbengine;
+        // _______________ Number taken from a slice of a YYYYMMDD text (standard SQL) ___
+        $num = function ($text, $from, $len) {
+            return 'CAST(SUBSTRING('.$text.', '.$from.', '.$len.') AS INTEGER)';
+            };
+        // _______________ Empty dates give NULL (NULL, blank or '00000000' on a side) ___
+        $empty = $d1.' IS NULL OR '.$d1." IN ('', '00000000') OR ".
+                 $d2.' IS NULL OR '.$d2." IN ('', '00000000')";
+        if ($unit == 'm' || $unit == 'y') {
+            // _________ Months and years from the TEXT only: no engine date functions ___
+            $y1 = $num($d1, 1, 4); $m1 = $num($d1, 5, 2); $dd1 = $num($d1, 7, 2);
+            $y2 = $num($d2, 1, 4); $m2 = $num($d2, 5, 2); $dd2 = $num($d2, 7, 2);
+            if ($unit == 'm') {
+                // ________ Calendar months between, minus one if the last is not over ___
+                $k    = '(('.$y2.' * 12 + '.$m2.') - ('.$y1.' * 12 + '.$m1.'))';
+                $high = $dd2.' < '.$dd1;
+                $low  = $dd2.' > '.$dd1;
+                }
+            else {
+                // _______________ Same with the years, comparing month and day (MMDD) ___
+                $k    = '('.$y2.' - '.$y1.')';
+                $high = 'SUBSTRING('.$d2.', 5, 4) < SUBSTRING('.$d1.', 5, 4)';
+                $low  = 'SUBSTRING('.$d2.', 5, 4) > SUBSTRING('.$d1.', 5, 4)';
+                }
+            $expr = $k.' - CASE WHEN '.$k.' > 0 AND '.$high.' THEN 1 '.
+                                'WHEN '.$k.' < 0 AND '.$low.' THEN -1 ELSE 0 END';
+            }
+        elseif (!$with_time) {
+            // ________________________________________________ Days between two dates ___
+            switch ($eng) {
+                case 'postgres':
+                    $expr = "(TO_DATE($d2, 'YYYYMMDD') - TO_DATE($d1, 'YYYYMMDD'))";
+                    break;
+                case 'mssql':
+                    $expr = "DATEDIFF(day, CONVERT(datetime, $d1, 112), ".
+                                          "CONVERT(datetime, $d2, 112))";
+                    break;
+                case 'sqlite3':
+                    $iso1 = "SUBSTR($d1, 1, 4) || '-' || SUBSTR($d1, 5, 2) || '-' || ".
+                            "SUBSTR($d1, 7, 2)";
+                    $iso2 = "SUBSTR($d2, 1, 4) || '-' || SUBSTR($d2, 5, 2) || '-' || ".
+                            "SUBSTR($d2, 7, 2)";
+                    $expr = "CAST(ROUND(JULIANDAY($iso2) - JULIANDAY($iso1)) AS INTEGER)";
+                    break;
+                default:
+                    return '--PARSE_ERROR--';
+                }
+            }
+        else {
+            // _______ Date and time: seconds elapsed, then whole minutes, hours, days ___
+            // ______________________________________ An empty time counts as midnight ___
+            $tt1 = "COALESCE(NULLIF($t1, ''), '000000')";
+            $tt2 = "COALESCE(NULLIF($t2, ''), '000000')";
+            switch ($eng) {
+                case 'postgres':
+                    // _______ No time zone: wall-clock difference, no daylight saving ___
+                    $ts1 = "CAST(TO_TIMESTAMP($d1 || $tt1, 'YYYYMMDDHH24MISS') ".
+                           "AS TIMESTAMP)";
+                    $ts2 = "CAST(TO_TIMESTAMP($d2 || $tt2, 'YYYYMMDDHH24MISS') ".
+                           "AS TIMESTAMP)";
+                    $sec = "CAST(TRUNC(EXTRACT(EPOCH FROM ($ts2 - $ts1))) AS BIGINT)";
+                    break;
+                case 'mssql':
+                    $ts1 = "CONVERT(datetime, $d1 + ' ' + ".
+                           "STUFF(STUFF($tt1, 3, 0, ':'), 6, 0, ':'))";
+                    $ts2 = "CONVERT(datetime, $d2 + ' ' + ".
+                           "STUFF(STUFF($tt2, 3, 0, ':'), 6, 0, ':'))";
+                    $sec = "DATEDIFF(second, $ts1, $ts2)";
+                    break;
+                case 'sqlite3':
+                    $e1  = "CAST(STRFTIME('%s', SUBSTR($d1, 1, 4) || '-' || ".
+                           "SUBSTR($d1, 5, 2) || '-' || SUBSTR($d1, 7, 2) || ' ' || ".
+                           "SUBSTR($tt1, 1, 2) || ':' || SUBSTR($tt1, 3, 2) || ':' || ".
+                           "SUBSTR($tt1, 5, 2)) AS INTEGER)";
+                    $e2  = "CAST(STRFTIME('%s', SUBSTR($d2, 1, 4) || '-' || ".
+                           "SUBSTR($d2, 5, 2) || '-' || SUBSTR($d2, 7, 2) || ' ' || ".
+                           "SUBSTR($tt2, 1, 2) || ':' || SUBSTR($tt2, 3, 2) || ':' || ".
+                           "SUBSTR($tt2, 5, 2)) AS INTEGER)";
+                    $sec = "($e2 - $e1)";
+                    break;
+                default:
+                    return '--PARSE_ERROR--';
+                }
+            $size = array('s' => 1, 'i' => 60, 'h' => 3600, 'd' => 86400);
+            // ________ Integer division: it truncates toward zero (also on negatives) ___
+            $expr = (($size[$unit] == 1) ? $sec : '('.$sec.' / '.$size[$unit].')');
+            }
+        return '(CASE WHEN '.$empty.' THEN NULL ELSE '.$expr.' END)';
+
+        }
+
+
+    /**
+     * *** DEPRECATED: Use standard SQL function SUBSTRING() instead ***
+     *
      * Replace JXSUBSTRING command
      */
     private function replace_JXSUBSTRING($sql) {
