@@ -936,7 +936,7 @@ $list = array(
                                              "Only passwords matching defined rules will be accepted.\n\n".
                                              "Password strength can be set to one of this values:\n\n".
                                              " 0. No rules\nAccept any password.\n\n".
-                                             " 1. Password rules\nPassowrd can't be shorter then 8 characters and ".
+                                             " 1. Password rules\nPassword can't be shorter than 8 characters and ".
                                              "it must contain at least ".
                                              "1 lowercase character, 1 uppercase character, 1 digit and ".
                                              "1 special character.\n\n".

@@ -1818,11 +1818,11 @@ o2jse.ctrl.l =  function(eventObj) {
     var ctrlObj  = stdEvent.target;
     o2jse.ctrl.init(ctrlObj);
     var maxSize = parseInt(ctrlObj.o2.s);
-    // _______________ Text is shorter then maxSize or non-printable character pressed ___
+    // _______________ Text is shorter than maxSize or non-printable character pressed ___
     if ((ctrlObj.value.length < maxSize) || (stdEvent.charCode == 0)) {
         return true;
         }
-    // _______________________________________ Trying to make text longer then maxSize ___
+    // _______________________________________ Trying to make text longer than maxSize ___
     else {
         return false;
         }

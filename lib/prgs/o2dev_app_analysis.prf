@@ -189,17 +189,17 @@ function o2dev_app_analysis§§start_act($o2exe) {
 	} //|o2_fine_act|
 
 function o2dev_app_analysis_exp_1() {
-	
+
 return (o2val('prg§_§var','models_list'));
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_2() {
-	
+
 return (o2val('prg§_§var','analysis_model'));
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_3() {
-	
+
 return (true);
 	} //|o2_fine_exp|
 
@@ -220,7 +220,7 @@ function o2dev_app_analysis_exp_4() {
               "SQLFORMULA"  => "Convert formulas to SQL CONCAT in views",
               "DUPFILEDS"   => "Check for duplicated aliases in views",
               "NUIDXTOREP"  => "Move not unique indexes to repository",
-              "REPALIASLEN" => "Aliases longer then 35 chars in reports",
+              "REPALIASLEN" => "Aliases longer than 35 chars in reports",
               "CHECKLOCKS"  => "Uses of SELECT FOR UPDATE (LOCK)",
               "REMNOCATCH"  => "Remove missing catch-actions definitions",
               "ASPID"       => "Programs using ASPID related functions");
@@ -228,12 +228,12 @@ return ($list);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_5() {
-	
+
 return ("jxtree");
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_6() {
-	
+
 return (o2tree_get_code("jxresult"));
 	} //|o2_fine_exp|
 
@@ -243,7 +243,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_8() {
-	
+
 return (o2val('prg§_§var','analysis_model') == "UUTABLES");
 	} //|o2_fine_exp|
 
@@ -287,7 +287,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_10() {
-	
+
 return (o2val('prg§_§var','analysis_model') == "UUFIELDS");
 	} //|o2_fine_exp|
 
@@ -361,7 +361,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_13() {
-	
+
 return (o2val('prg§_§var','analysis_model') == "UUMODELS");
 	} //|o2_fine_exp|
 
@@ -448,7 +448,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_15() {
-	
+
 return (o2val('prg§_§var','analysis_model') == "UUPROGS");
 	} //|o2_fine_exp|
 
@@ -496,7 +496,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_17() {
-	
+
 return (o2val('prg§_§var','analysis_model') == "UUKEYS");
 	} //|o2_fine_exp|
 
@@ -577,7 +577,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_19() {
-	
+
 return (o2val('prg§_§var','analysis_model') == "CHECKLINKS");
 	} //|o2_fine_exp|
 
@@ -788,7 +788,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_21() {
-	
+
 return (o2val('prg§_§var','done'));
 	} //|o2_fine_exp|
 
@@ -798,7 +798,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_23() {
-	
+
 return (o2val('prg§_§var','analysis_model') == "CHECKSREL");
 	} //|o2_fine_exp|
 
@@ -957,7 +957,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_25() {
-	
+
 return (o2val('prg§_§var','analysis_model') == "CHECKLOOP");
 	} //|o2_fine_exp|
 
@@ -1079,7 +1079,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_27() {
-	
+
 return (o2val('prg§_§var','analysis_model') == "CHECKEXPS");
 	} //|o2_fine_exp|
 
@@ -1131,7 +1131,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_29() {
-	
+
 return (o2val('prg§_§var','analysis_model') == "SESSION");
 	} //|o2_fine_exp|
 
@@ -1148,7 +1148,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_31() {
-	
+
 return (o2val('prg§_§var','analysis_model') == "SQLFORMULA");
 	} //|o2_fine_exp|
 
@@ -1500,7 +1500,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_33() {
-	
+
 return (o2val('prg§_§var','analysis_model') == "DUPFILEDS");
 	} //|o2_fine_exp|
 
@@ -1550,7 +1550,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_35() {
-	
+
 return (o2val('prg§_§var','analysis_model') == "NUIDXTOREP");
 	} //|o2_fine_exp|
 
@@ -1648,7 +1648,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_37() {
-	
+
 return (o2val('prg§_§var','analysis_model') == "REPALIASLEN");
 	} //|o2_fine_exp|
 
@@ -1704,7 +1704,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_39() {
-	
+
 return (o2val('prg§_§var','analysis_model') == "CHECKLOCKS");
 	} //|o2_fine_exp|
 
@@ -1756,7 +1756,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_41() {
-	
+
 return (o2val('prg§_§var','analysis_model') == "TABSREL");
 	} //|o2_fine_exp|
 
@@ -1794,12 +1794,12 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_43() {
-	
+
 return ('tools/o2sys_tables_relations');
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_44() {
-	
+
 return (o2val('prg§_§var','analysis_model') == "CNTPRGCALLS");
 	} //|o2_fine_exp|
 
@@ -1820,11 +1820,11 @@ foreach ($prg_list as $prg) {
    $name = $prg->nome;
    if ($name != '_o2viewmodels') {
       $count = 0;
-      $menu  = false;                 
+      $menu  = false;
       foreach ($insp->find_prg($name) as $use) {
          if ($use[3] === 'menu') {
             $count+= 1;
-            $menu  = true;             
+            $menu  = true;
             }
          elseif ($use[3] === 'step') {
             $count+= 1;
@@ -1834,7 +1834,7 @@ foreach ($prg_list as $prg) {
          $result[$name] = array($count, $menu);
          }
       }
-   } 
+   }
 if (count($result)) {
    $res =  array();
    foreach ($result as $prg => $calls) {
@@ -1844,7 +1844,7 @@ if (count($result)) {
    o2tree_def('jxresult', $res);
    }
 else {
-   o2tree_def('jxresult', 
+   o2tree_def('jxresult',
               array(0, 'No called programs: strange kind of application...'));
    }
 o2job_set_progress(100);
@@ -1852,17 +1852,17 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_46() {
-	
+
 return (!o2par_zero(1));
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_47() {
-	
+
 return (o2par_zero(1));
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_48() {
-	
+
 return (o2par(1));
 	} //|o2_fine_exp|
 
@@ -1878,7 +1878,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_50() {
-	
+
 return (o2val('prg§_§var','analysis_model') == 'REMNOCATCH');
 	} //|o2_fine_exp|
 
@@ -1897,8 +1897,8 @@ foreach ($insp->get_app_prgs() as $prg_name => $prf) {
                $res[$prg_name] = array();
                }
             $res[$prg_name][$act] = $catch_act;
-            $n++;          
-            }    
+            $n++;
+            }
          }
       }
    }
@@ -1921,7 +1921,7 @@ return (true);
 	} //|o2_fine_exp|
 
 function o2dev_app_analysis_exp_52() {
-	
+
 return (o2val('prg§_§var','analysis_model') == 'ASPID');
 	} //|o2_fine_exp|
 
@@ -1936,7 +1936,7 @@ $needles = array('o2db_asp',
                  'o2asp_code_get',
                  'o2asp_code_set',
                  'o2asp_codes');
-$search  = implode('|', $needles); 
+$search  = implode('|', $needles);
 /* _____________________________________________________ Loop on programs ___ */
 foreach ($tool->prgs_list as $prg => $prf) {
    $code = file_get_contents($prf);
@@ -1945,11 +1945,11 @@ foreach ($tool->prgs_list as $prg => $prf) {
       $parts = array();
       preg_match('/'.$search.'/', $exp_body, $parts);
 o2log($parts);
-/*      
+/*
       if (strpos($parts[1], ';') !== false) {
          $list[] = $exp_id;
          }
-*/         
+*/
       }
    if (count($list)) {
       $id_prg++;

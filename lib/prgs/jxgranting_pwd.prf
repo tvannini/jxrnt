@@ -256,7 +256,7 @@ switch ($_SESSION['o2_app']->password_strength) {
    case 2:
       $txt = "Password cannot be one of the last 4 used passwords.\n";
    case 1:
-      $txt = "Passowrd cannot be shorter then 8 characters and ".
+      $txt = "Password cannot be shorter than 8 characters and ".
              "it must contain at least:\n".
              " - 1 uppercase character;\n".
              " - 1 lowercase character;\n".
@@ -298,7 +298,7 @@ $btn.= '<script>function jxpwdcheck(event) {'.
        'o2jse.ctrl.c(pwd);o2jse.ctrl.c(pwdr);o2jse.ctrl.c(pwdo);'.
        o2_act4js(0, 'save').
        '} else {'.
-       'alert("Password cannot be shorter then 8 characters and " +
+       'alert("Password cannot be shorter than 8 characters and " +
               "it must contain at least:\n" +
               " - 1 uppercase character;\n" +
               " - 1 lowercase character;\n" +
