@@ -220,12 +220,14 @@ function o2sys_start§§login_correct_act($o2exe) {
 	$o2exe->s(3) && True && o2act::set("users", "last_date", o2sys_start_exp_6()) && $o2exe->e();
 	$o2exe->s(4) && True && o2act::set("users", "last_time", o2sys_start_exp_7()) && $o2exe->e();
 	$o2exe->s(5) && (o2sys_start_exp_70() || $o2exe->e()) && o2act::set("users", "admin", o2sys_start_exp_69()) && $o2exe->e();
-	$o2exe->s(6) && True && o2act::view("users", "S", "") && $o2exe->e();
-//	$o2exe->s(7) && True && o2act::remark("Remove used OTP") && $o2exe->e();
-	$o2exe->s(8) && (o2sys_start_exp_74() || $o2exe->e()) && o2act::view("otp", "C", "") && $o2exe->e();
-//	$o2exe->s(9) && True && o2act::remark("Set user password in application for OTP sessions") && $o2exe->e();
-	$o2exe->s(10) && True && o2act::script(o2sys_start_exp_75()) && $o2exe->e();
-	$o2exe->s(11) && True && o2act::ret(6, o2sys_start_exp_57()) && $o2exe->e();
+//	$o2exe->s(6) && True && o2act::remark("Password change forced locally (MD5)") && $o2exe->e();
+	$o2exe->s(7) && (o2sys_start_exp_77() || $o2exe->e()) && o2act::set("users", "force_pwd_change", o2sys_start_exp_69()) && $o2exe->e();
+	$o2exe->s(8) && True && o2act::view("users", "S", "") && $o2exe->e();
+//	$o2exe->s(9) && True && o2act::remark("Remove used OTP") && $o2exe->e();
+	$o2exe->s(10) && (o2sys_start_exp_74() || $o2exe->e()) && o2act::view("otp", "C", "") && $o2exe->e();
+//	$o2exe->s(11) && True && o2act::remark("Set user password in application for OTP sessions") && $o2exe->e();
+	$o2exe->s(12) && True && o2act::script(o2sys_start_exp_75()) && $o2exe->e();
+	$o2exe->s(13) && True && o2act::ret(6, o2sys_start_exp_57()) && $o2exe->e();
 	} //|o2_fine_act|
 
 function o2sys_start§§login_correct_ldap_act($o2exe) {
@@ -832,12 +834,8 @@ return (substr(o2val('prg§_§var','user_name'), 0, strpos(o2val('prg§_§var','user
 	} //|o2_fine_exp|
 
 function o2sys_start_exp_57() {
-	/* _________ Password change forced locally (MD5): overrides all (code 2) ___ */
-if (isset($GLOBALS['jxPwdChangeCode']) && $GLOBALS['jxPwdChangeCode'] > 0) {
-   $f = 2;
-   }
-/* _______________ Password change forced on user: overrides all (code 2) ___ */
-elseif (o2val('users','force_pwd_change')) {
+	/* _______________ Password change forced on user: overrides all (code 2) ___ */
+if (o2val('users','force_pwd_change')) {
    $f = 2;
    }
 /* ______________ Password change disabled on user: override app settings ___ */
@@ -984,6 +982,11 @@ $c        = !o2val('prg§_§var','login_correct') &&
             !o2zero('prg§_§var','otp_code') && o2view_rec("otp") &&
             $app_user && $reg_user && ($app_user === $reg_user);
 return ($c);
+	} //|o2_fine_exp|
+
+function o2sys_start_exp_77() {
+	
+return ((isset($GLOBALS['jxPwdChangeCode']) && $GLOBALS['jxPwdChangeCode'] > 0));
 	} //|o2_fine_exp|
 
 function o2sys_start_exp_78() {
