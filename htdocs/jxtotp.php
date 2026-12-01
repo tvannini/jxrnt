@@ -58,6 +58,17 @@ if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
 
 session_start();
 
+// ______________________________________ New login: always start from a clean session ___
+// Application login page always sends the password, TOTP forms (OTP code, QR setup)
+// never do: a request with password is a new login, so any session data left by an
+// abandoned or failed attempt (application pseudo object, TOTP state) is discarded and
+// session ID is regenerated. Requests without password continue the started login.
+// Must stay before get_app_url(), reading application referer from session.
+if (isset($_REQUEST['password'])) {
+    session_unset();
+    session_regenerate_id(true);
+    }
+
 
 /**
  * Application main URL ("https://<host>/<...>/<app>.php")
@@ -195,6 +206,13 @@ function process_app($app_main_path) {
             $app->chr_encoding = $app_ini['encoding'] ?? 'UTF-8';
             $app->dir_data     = $app_dir.DIRECTORY_SEPARATOR.'data'.DIRECTORY_SEPARATOR;
             $app->error_mode   = 'EXE';
+            // ____________ Errors log as in application, used by o2_exception::send() ___
+            $app->errors_log_full = false;
+            $app->errors_log      = !empty($app_ini['errors_log']);
+            $app->dir_logs        = $app_dir.DIRECTORY_SEPARATOR.'logs'.
+                                    DIRECTORY_SEPARATOR;
+            $app->user            = strtolower($_REQUEST['user'] ?? '');
+            $app->session_id      = session_id();
             if (isset($app_ini['nologin']) && $app_ini['nologin']) {
                 $nologin = $app_ini['nologin'];
                 if (strpos($nologin, 'http') === false) {
@@ -209,7 +227,28 @@ function process_app($app_main_path) {
         // _________________________________ Read application tables definition script ___
         $tabs_code = file_get_contents($app_tabs);
         // _____________________ Check if user exists in application and perform login ___
-        app_check_user($tabs_code);
+        try {
+            app_check_user($tabs_code);
+            }
+        // ___________________________ On errors send exception and close TOTP session ___
+        catch (Throwable $e) {
+            // _____________________ Janox exceptions sent as they are, others wrapped ___
+            if ($e instanceof PDOException) {
+                $e = new o2_exception($e->getMessage(), o2error_DBCONNECT);
+                }
+            elseif (!($e instanceof o2_exception)) {
+                $e = new o2_exception($e->getMessage(), o2error_UNKNOWN);
+                }
+            $e->caught = false;
+            // __________________________________ Minimal page with Janox standard CSS ___
+            print "<html><head><link rel='stylesheet' type='text/css' href='".
+                  $GLOBALS['o2_runtime']->alias."css/janox.css'></head><body>\n";
+            // ___________________ Log error to file (if errors_log is on) and show it ___
+            $e->send();
+            // ____________________________________________________ Close TOTP session ___
+            totp_session_end();
+            die('</body></html>');
+            }
         }
     else {
         error_send("Can't find application ".$app_main_path);
@@ -469,14 +508,8 @@ function app_login($otp = false, $otp_code = false) {
         $html.= '</form><br><center><h4 style="font-family:arial;">Logging into '.
                 $app_name.'...<h4></center>'.
                 '<script> document.forms.jxlogin.submit(); </script></body></html>';
-        session_unset();
-        if (ini_get("session.use_cookies")) {
-            $params = session_get_cookie_params();
-            setcookie(session_name(), '', time() - 42000,
-                      $params["path"], $params["domain"],
-                      $params["secure"], $params["httponly"]);
-            }
-        session_destroy();
+        // ________________________________________________________ Close TOTP session ___
+        totp_session_end();
         print $html;
         }
 
@@ -505,6 +538,19 @@ function error_send($msg) {
                 '<br><center><h4 style="font-family:arial;">'.$msg.
                 '</h4></center></body></html>';
         }
+    // ____________________________________________________________ Close TOTP session ___
+    totp_session_end();
+    die($html);
+
+    }
+
+
+/**
+ * Close TOTP session: clear session data, expire session cookie and destroy session
+ *
+ */
+function totp_session_end() {
+
     session_unset();
     if (ini_get("session.use_cookies")) {
         $params = session_get_cookie_params();
@@ -513,7 +559,6 @@ function error_send($msg) {
                   $params["secure"], $params["httponly"]);
         }
     session_destroy();
-    die($html);
 
     }
 
