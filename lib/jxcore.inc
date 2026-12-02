@@ -6922,6 +6922,35 @@ endofjxmsg;
 
 
     /**
+     * Check a clear password against the password stored for a user.
+     *
+     * Return integer [0-2]:
+     *  0 = password is wrong
+     *  1 = password is correct
+     *  2 = password is correct but is MD5 (backward compatibility)
+     *
+     * @param  string $password   Password provided by the user, in clear
+     * @param  string $stored     Password stored for the user (hash or old MD5)
+     * @return int                0 = password is wrong, 1 = ok, 2 = ok but is MD5
+     */
+    function check_password($password, $stored) {
+
+        $res    = 0;
+        $stored = (string) $stored;
+        // ________________________________________ Argon2ID || BCrypt algorithm ready ___
+        if (password_verify((string) $password, $stored)) {
+            $res = 1;
+            }
+        // ___________________________________ MD5 password for backward compatibility ___
+        elseif (strlen($stored) == 32 && hash_equals($stored, md5($password))) {
+            $res = 2;
+            }
+        return $res;
+
+        }
+
+
+    /**
      * Set developer for Janox runtime
      *
      * @return array

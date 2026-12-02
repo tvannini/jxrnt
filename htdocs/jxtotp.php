@@ -352,28 +352,43 @@ function app_check_user($tabs_code) {
         }
     $res = array_change_key_case($res[0]);
     // ___________________________________ Check if user is enabled for TOTP-MFA login ___
-    if (!isset($res['mfa']) || $res['mfa'] != 'T') {
+    $is_mfa    = (isset($res['mfa']) && $res['mfa'] == 'T');
+    // ____________ MFA user: verify first factor, password (0 wrong, 1 ok, 2 old MD5) ___
+    $pwd_check = ($is_mfa ?
+                  $GLOBALS['o2_runtime']->check_password($_REQUEST['password'] ?? '',
+                                                         $res['o2password'] ?? '') :
+                  0);
+    if (!$is_mfa) {
         // ________________________________________________ Redirect to standard login ___
         app_login();
         }
-    // __________________________________________________ Manage Force Password Change ___
-    elseif (isset($res['force_pwd_change']) && $res['force_pwd_change']) {
-        // ________________________________________________ Redirect to standard login ___
-        app_login();
+    // _____________________________________________________ Wrong or missing password ___
+    elseif (!$pwd_check) {
+        error_send('Sorry, you are not allowed');
+        die();
         }
-    // _______________________________________________________ Manage old MD5 Password ___
-    elseif (isset($res['o2password']) && strlen($res['o2password']) == 32) {
-        // ________________________________________________ Redirect to standard login ___
-        app_login();
-        }
-    // ____________________________ Verify user standard credentials (user & password) ___
-    elseif (isset($_REQUEST['password']) &&
-            (password_verify($_REQUEST['password'], $res['o2password']) === false)) {
-            error_send('Sorry, you are not allowed');
-            die();
-            }
     // __________________________________________________ User is enabled for TOTP-MFA ___
     else {
+        // ____________________ Old MD5 password: force password change on user record ___
+        // As o2sys_start does for standard logins (login_correct, step 7): after the TOTP
+        // the login with the internal OTP reads the flag and opens the password change,
+        // inside a session opened with both factors. A pending flag needs nothing here.
+        if ($pwd_check == 2) {
+            o2_gateway::modifyrec($type,
+                                  $server->server,
+                                  $server->user,
+                                  $server->password,
+                                  $users_db->nome,
+                                  $users_db->proprietario,
+                                  $users_tab,
+                                  'o2_users',
+                                  array($co.'force_pwd_change'.$cc => "'1'"),
+                                  $where);
+            o2_gateway::commit($type,
+                               $server->server,
+                               $server->user,
+                               $server->password);
+            }
         // ═══════════════════════════════════════════════════ [TOTP-MFA] ═══════
         // Integrazione modulo secondo fattore (TOTP) — blocco AGGIUNTO, inizio.
         //

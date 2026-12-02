@@ -2157,17 +2157,8 @@ class o2_app {
         else {
             $stored_password = $list[0]['PASSWORD'];
             }
-        // ________________________________________ Argon2ID || BCrypt algorithm ready ___
-        if (password_verify($password, $stored_password)) {
-            return 1;
-            }
-        // ___________________________________ MD5 password for backward compatibility ___
-        elseif (strlen($stored_password) == 32) {
-            return ($stored_password == md5($password) ? 2 : 0);
-            }
-        else {
-            return 0;
-            }
+        // ________________________ Compare with the stored password (hash or old MD5) ___
+        return $this->runtime->check_password($password, $stored_password);
 
         }
 
