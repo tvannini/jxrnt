@@ -53,6 +53,7 @@ class JXSQLparser {
     protected $JXCOL                 = 'JXCOL';
     protected $JXCONCAT              = 'JXCONCAT';
     protected $JXDATEDIFF            = 'JXDATEDIFF';
+    protected $JXDATEADD             = 'JXDATEADD';
     protected $JXSUBSTRING           = 'JXSUBSTRING';
 
 
@@ -96,7 +97,16 @@ class JXSQLparser {
 
 
     /**
-     * Parse JXSQL command
+     * Parse JXSQL command: translates the JXSQL functions of one stage into the SQL
+     * of the engine in use:
+     *    stage 1 = JXTAB
+     *    stage 2 = JXCOL
+     *    stage 3 = the others (JXCONCAT, JXDATEDIFF, JXDATEADD, JXSUBSTRING).
+     *
+     * @param  string  $sql     JXSQL code
+     * @param  integer $stage   Stage to run: 1, 2 or 3
+     * @return string           Code with the functions of the stage translated
+     *                          (NULL if $sql is empty)
      */
     public function parseSQL($sql, $stage) {
 
@@ -124,6 +134,9 @@ class JXSQLparser {
                     }
                 elseif ($stage == 3 && $this->endsWith($sql_buf, $this->JXDATEDIFF)) {
                     $jxsql_function = $this->JXDATEDIFF;
+                    }
+                elseif ($stage == 3 && $this->endsWith($sql_buf, $this->JXDATEADD)) {
+                    $jxsql_function = $this->JXDATEADD;
                     }
                 elseif ($stage == 3 && $this->endsWith($sql_buf, $this->JXSUBSTRING)) {
                     $jxsql_function = $this->JXSUBSTRING;
@@ -156,6 +169,9 @@ class JXSQLparser {
                             case $this->JXDATEDIFF:
                                 $sres.= $this->replace_JXDATEDIFF($jx_sql_command);
                                 break;
+                            case $this->JXDATEADD:
+                                $sres.= $this->replace_JXDATEADD($jx_sql_command);
+                                break;
                             case $this->JXSUBSTRING:
                                 $sres.= $this->replace_JXSUBSTRING($jx_sql_command);
                                 break;
@@ -187,27 +203,37 @@ class JXSQLparser {
 
 
     /**
-    * Find corresponding parenthesis starting from "startpos" position.
-    * Any other parenthesis in the middle will be skipped.
-    * Returns corresponding parenthesis position
-    */
+     * Find corresponding parenthesis starting from "startpos" position.
+     * Any other parenthesis in the middle will be skipped, also the ones inside quoted
+     * texts, as in JXCONCAT(a, ' (', b, ')').
+     *
+     * @param  string  $mystr      Text to search in
+     * @param  integer $startpos   Position of the open parenthesis in $mystr
+     * @return integer             Position of the corresponding close parenthesis,
+     *                             0 if it is missing
+     */
     private function find_corresponding_parenthesis($mystr, $startpos) {
 
         $c         = $startpos + 1;
         $ch        = '';
         $open_pars = 0;
+        $in_text   = false;
         $ret       = 0;
         $len       = strlen($mystr);
         while ($c < $len) {
             // _________________________________________________________ Get character ___
             $ch = $mystr[$c];
-            // __________________________________ If there is another open parenthesis ___
-            if ($ch == '(') {
+            // ___ A quote opens or closes a text (a doubled quote closes and reopens) ___
+            if ($ch == "'") {
+                $in_text = !$in_text;
+                }
+            // __________________ If there is another open parenthesis (not in a text) ___
+            elseif (!$in_text && $ch == '(') {
                 // __________________________________________________ Up for one level ___
                 $open_pars++;
                 }
-            // _______________________________________ If there is a close parenthesis ___
-            elseif ($ch == ')') {
+            // _______________________ If there is a close parenthesis (not in a text) ___
+            elseif (!$in_text && $ch == ')') {
                 // _______________________________________ If we are on a higher level ___
                 if ($open_pars > 0) {
                     // ____________________________________________ Down for one level ___
@@ -220,6 +246,93 @@ class JXSQLparser {
                     }
                 }
             $c++;
+            }
+        return $ret;
+
+        }
+
+
+    /**
+     * Returns the arguments of a JXSQL function call, as a list of trimmed strings.
+     * A comma separates two arguments only outside parentheses and outside quoted
+     * texts, so JXDATEDIFF(d, COALESCE(e, f)) has 2 arguments and
+     * JXCONCAT(a, ', ', b) has 3.
+     * JXSQL functions written inside the arguments are translated first.
+     *
+     * @param  string $sql             Whole function call, e.g. "jxconcat(a, ', ', b)"
+     * @param  string $function_name   Name of the function, e.g. $this->JXCONCAT
+     * @return array                   Arguments, trimmed; a call with no arguments
+     *                                 gives a list with one empty string
+     */
+    private function split_arguments($sql, $function_name) {
+
+        // _______________________________ Extract string in the middle of parenthesis ___
+        $start_pos = strlen($function_name);
+        $end_par   = $this->find_corresponding_parenthesis($sql, $start_pos);
+        $inner     = substr($sql, $start_pos + 1, $end_par - $start_pos - 1);
+        // _______________________ JXSQL functions inside the arguments are translated ___
+        $inner     = (string) $this->parseSQL($inner, 3);
+        $args      = array();
+        $current   = '';
+        $open_pars = 0;
+        $in_text   = false;
+        $len       = strlen($inner);
+        for ($c = 0; $c < $len; $c++) {
+            $ch = $inner[$c];
+            // ___ A quote opens or closes a text (a doubled quote closes and reopens) ___
+            if ($ch == "'") {
+                $in_text = !$in_text;
+                }
+            elseif (!$in_text && $ch == '(') {
+                $open_pars++;
+                }
+            elseif (!$in_text && $ch == ')') {
+                $open_pars--;
+                }
+            // _________ Comma outside parentheses and texts: the argument is complete ___
+            if ($ch == ',' && !$in_text && $open_pars == 0) {
+                $args[]  = trim($current);
+                $current = '';
+                }
+            else {
+                $current.= $ch;
+                }
+            }
+        $args[] = trim($current);
+        return $args;
+
+        }
+
+
+    /**
+     * Returns the SQL that turns a Janox date ("YYYYMMDD") into a date value of the
+     * engine in use, ready for its date functions and for date arithmetic:
+     *   postgres : TO_DATE(date, 'YYYYMMDD')                    -> date
+     *   mssql    : CONVERT(datetime, date, 112)                 -> datetime
+     *   sqlite3  : JULIANDAY('YYYY-MM-DD')                      -> number of days
+     * Sqlite has no date type: its date value is the Julian day number, read by all
+     * its date functions (e.g. STRFTIME); two of them subtracted give the days.
+     *
+     * @param  string $date   SQL expression of the date, e.g. a column or '20261203'
+     * @return string         SQL expression of the engine date value, or FALSE if
+     *                        the engine is not supported
+     */
+    private function sql_date($date) {
+
+        switch ($this->dbengine) {
+            case 'postgres':
+                $ret = "TO_DATE($date, 'YYYYMMDD')";
+                break;
+            case 'mssql':
+                $ret = "CONVERT(datetime, $date, 112)";
+                break;
+            case 'sqlite3':
+                // _______________ Sqlite date functions read the text as "YYYY-MM-DD" ___
+                $ret = "JULIANDAY(SUBSTR($date, 1, 4) || '-' || SUBSTR($date, 5, 2) || ".
+                       "'-' || SUBSTR($date, 7, 2))";
+                break;
+            default:
+                $ret = false;
             }
         return $ret;
 
@@ -323,6 +436,16 @@ class JXSQLparser {
 
     /**
      * Replace JXCONCAT command
+     *
+     * Use:
+     *   JXCONCAT(arg1, arg2 [, ...])
+     *
+     * Arguments are columns, quoted texts or expressions; commas inside parentheses
+     * or quoted texts do not separate arguments, as in JXCONCAT(a, ', ', b).
+     *
+     * @param  string $sql   Whole function call, e.g. "jxconcat(a, ' - ', b)"
+     * @return string        SQL concatenation for the engine in use, or
+     *                       "--PARSE_ERROR--" if there are no arguments
      */
     private function replace_JXCONCAT($sql) {
 
@@ -337,15 +460,9 @@ class JXSQLparser {
             $concatop = '||';
             }
         $sret = '';
-        // _______________________________ Extract string in the middle of parenthesis ___
-        $start_pos      = strlen($this->JXCONCAT);
-        $end_par        = $this->find_corresponding_parenthesis($sql, $start_pos);
-        $length         = $end_par - $start_pos + 1;
         // ______________________ Get JXSQL function arguments (excluding parenthesis) ___
-        $jx_sql_command = substr($sql, $start_pos + 1, $length - 2);
-        if (strlen($jx_sql_command) > 0) {
-            // _______________________________________________________ Split arguments ___
-            $stok = explode(',', $jx_sql_command);
+        $stok = $this->split_arguments($sql, $this->JXCONCAT);
+        if ($stok !== array('')) {
             $i    = 0;
             if ($this->dbengine == 'mysql') {
                 $sret = 'CONCAT';
@@ -385,18 +502,16 @@ class JXSQLparser {
      *   dates + times: s second, i minute, h hour, d day
      * Dates and times are Janox standard text ("YYYYMMDD", "HHMMSS").
      * Result is negative if date2 comes before date1.
+     *
+     * @param  string $sql   Whole function call, e.g. "jxdatediff(d1, d2, m)"
+     * @return string        SQL expression of the difference (NULL if a date is
+     *                       empty), or "--PARSE_ERROR--" if the call is wrong
      */
     private function replace_JXDATEDIFF($sql) {
 
-        // _______________________________ Extract string in the middle of parenthesis ___
-        $start_pos = strlen($this->JXDATEDIFF);
-        $end_par   = $this->find_corresponding_parenthesis($sql, $start_pos);
-        $inner     = substr($sql, $start_pos + 1, $end_par - $start_pos - 1);
-        if (trim($inner) === '') {
-            return '--PARSE_ERROR--';
-            }
         // ______ Parameters: 2 or 3 = dates (+unit); 4 or 5 = dates and times (+unit) ___
-        $args = array_map('trim', explode(',', $inner));
+        // ________________ No arguments at all give one empty argument, refused below ___
+        $args = $this->split_arguments($sql, $this->JXDATEDIFF);
         $n    = count($args);
         if ($n < 2 || $n > 5) {
             return '--PARSE_ERROR--';
@@ -456,24 +571,21 @@ class JXSQLparser {
                 $low  = 'SUBSTRING('.$d2.', 5, 4) > SUBSTRING('.$d1.', 5, 4)';
                 }
             $expr = $k.' - CASE WHEN '.$k.' > 0 AND '.$high.' THEN 1 '.
-                                'WHEN '.$k.' < 0 AND '.$low.' THEN -1 ELSE 0 END';
+                               'WHEN '.$k.' < 0 AND '.$low.' THEN -1 ELSE 0 END';
             }
         elseif (!$with_time) {
             // ________________________________________________ Days between two dates ___
+            $sd1 = $this->sql_date($d1);
+            $sd2 = $this->sql_date($d2);
             switch ($eng) {
                 case 'postgres':
-                    $expr = "(TO_DATE($d2, 'YYYYMMDD') - TO_DATE($d1, 'YYYYMMDD'))";
+                    $expr = "($sd2 - $sd1)";
                     break;
                 case 'mssql':
-                    $expr = "DATEDIFF(day, CONVERT(datetime, $d1, 112), ".
-                                          "CONVERT(datetime, $d2, 112))";
+                    $expr = "DATEDIFF(day, $sd1, $sd2)";
                     break;
                 case 'sqlite3':
-                    $iso1 = "SUBSTR($d1, 1, 4) || '-' || SUBSTR($d1, 5, 2) || '-' || ".
-                            "SUBSTR($d1, 7, 2)";
-                    $iso2 = "SUBSTR($d2, 1, 4) || '-' || SUBSTR($d2, 5, 2) || '-' || ".
-                            "SUBSTR($d2, 7, 2)";
-                    $expr = "CAST(ROUND(JULIANDAY($iso2) - JULIANDAY($iso1)) AS INTEGER)";
+                    $expr = "CAST(ROUND($sd2 - $sd1) AS INTEGER)";
                     break;
                 default:
                     return '--PARSE_ERROR--';
@@ -519,6 +631,149 @@ class JXSQLparser {
             $expr = (($size[$unit] == 1) ? $sec : '('.$sec.' / '.$size[$unit].')');
             }
         return '(CASE WHEN '.$empty.' THEN NULL ELSE '.$expr.' END)';
+
+        }
+
+
+    /**
+     * Replace JXDATEADD command
+     *
+     * Use:
+     *   JXDATEADD(date, n [, unit])       -> default unit day
+     *   JXDATEADD(date, time, n [, unit]) -> default unit hour
+     *
+     * Unit: PHP date() letter or full word (also plural), no quotes, any case:
+     *   date only: d day, m month, y year
+     *   date + time: s second, i minute, h hour, d day
+     * Date and time are Janox standard text ("YYYYMMDD", "HHMMSS").
+     * The amount n is a number or an expression, also negative; decimals are cut.
+     * Result is a date ("YYYYMMDD"), or date and time together ("YYYYMMDDHHMMSS").
+     * Adding months, if the day does not exist in the new month the last day of the
+     * month is used (31 January plus 1 month is 28 February).
+     *
+     * @param  string $sql   Whole function call, e.g. "jxdateadd(d, 3, month)"
+     * @return string        SQL expression of the new date (NULL if the date is
+     *                       empty), or "--PARSE_ERROR--" if the call is wrong
+     */
+    private function replace_JXDATEADD($sql) {
+
+        $args       = $this->split_arguments($sql, $this->JXDATEADD);
+        $n          = count($args);
+        $date_units = array('day'    => 'd', 'days'    => 'd', 'd' => 'd',
+                            'month'  => 'm', 'months'  => 'm', 'm' => 'm',
+                            'year'   => 'y', 'years'   => 'y', 'y' => 'y');
+        $time_units = array('second' => 's', 'seconds' => 's', 's' => 's',
+                            'minute' => 'i', 'minutes' => 'i', 'i' => 'i',
+                            'hour'   => 'h', 'hours'   => 'h', 'h' => 'h',
+                            'day'    => 'd', 'days'    => 'd', 'd' => 'd');
+        // __________________________________________________ No argument can be empty ___
+        if (in_array('', $args, true)) {
+            return '--PARSE_ERROR--';
+            }
+        // __________ With 3 arguments, a unit as last one means that there is no time ___
+        $last = strtolower(end($args));
+        if ($n == 2) {
+            list($date, $amount) = $args;
+            $with_time = false;
+            $word      = 'day';
+            }
+        elseif ($n == 3 && (isset($date_units[$last]) || isset($time_units[$last]))) {
+            list($date, $amount, $word) = $args;
+            $with_time = false;
+            }
+        elseif ($n == 3) {
+            list($date, $time, $amount) = $args;
+            $with_time = true;
+            $word      = 'hour';
+            }
+        elseif ($n == 4) {
+            list($date, $time, $amount, $word) = $args;
+            $with_time = true;
+            }
+        else {
+            return '--PARSE_ERROR--';
+            }
+        // ____________________________________ Check that unit is in the allowed list ___
+        $units = ($with_time ? $time_units : $date_units);
+        $word  = strtolower($word);
+        if (!isset($units[$word])) {
+            return '--PARSE_ERROR--';
+            }
+        $unit = $units[$word];
+        $eng  = $this->dbengine;
+        // ____________________ Number without decimals, as SQL (2.9 is 2, -2.9 is -2) ___
+        // _________________ In Postgres a CAST rounds, so the decimals are cut before ___
+        $whole = function ($number) use ($eng) {
+            return (($eng == 'postgres') ? 'CAST(TRUNC('.$number.') AS BIGINT)' :
+                                           'CAST(('.$number.') AS BIGINT)');
+            };
+        // __________________ Days or months to add to the date (one year = 12 months) ___
+        $days   = null;
+        $months = null;
+        if ($with_time) {
+            // _________ Seconds of the time from midnight, plus the amount in seconds ___
+            // ______________________________________ An empty time counts as midnight ___
+            $tt    = "COALESCE(NULLIF($time, ''), '000000')";
+            $size  = array('s' => 1, 'i' => 60, 'h' => 3600, 'd' => 86400);
+            $total = '(CAST(SUBSTRING('.$tt.', 1, 2) AS INTEGER) * 3600 + '.
+                     'CAST(SUBSTRING('.$tt.', 3, 2) AS INTEGER) * 60 + '.
+                     'CAST(SUBSTRING('.$tt.', 5, 2) AS INTEGER) + '.
+                     $whole('('.$amount.') * '.$size[$unit]).')';
+            // _____________ Seconds inside the new day (0 to 86399), also if negative ___
+            $sec   = '(('.$total.' % 86400 + 86400) % 86400)';
+            // ____________________ Days = whole midnights passed, forward or backward ___
+            $days  = 'CAST(('.$total.' - '.$sec.') / 86400 AS INTEGER)';
+            }
+        elseif ($unit == 'd') {
+            $days = $whole($amount);
+            }
+        elseif ($unit == 'm') {
+            $months = $whole($amount);
+            }
+        else {
+            $months = $whole('('.$amount.') * 12');
+            }
+        // __________________________________ New date, with the engine date functions ___
+        $sd = $this->sql_date($date);
+        switch ($eng) {
+            case 'postgres':
+                $step = (($months === null) ? 'CAST('.$days.' AS INTEGER)' :
+                         'MAKE_INTERVAL(months => CAST('.$months.' AS INTEGER))');
+                $expr = "TO_CHAR($sd + $step, 'YYYYMMDD')";
+                break;
+            case 'mssql':
+                $part = (($months === null) ? 'day' : 'month');
+                $step = (($months === null) ? $days : $months);
+                $expr = "CONVERT(varchar(8), ".
+                        "DATEADD($part, CAST($step AS INTEGER), $sd), 112)";
+                break;
+            case 'sqlite3':
+                if ($months === null) {
+                    $expr = "STRFTIME('%Y%m%d', $sd, $days || ' days')";
+                    }
+                else {
+                    // _____ Sqlite would go on into the next month: from the first of ___
+                    // ___ the month add the months, then the day or the last if lower ___
+                    $first = "$sd, 'start of month', $months || ' months'";
+                    $last  = "STRFTIME('%d', $first, '+1 month', '-1 day')";
+                    $expr  = "(STRFTIME('%Y%m', $first) || ".
+                             "MIN(SUBSTR($date, 7, 2), $last))";
+                    }
+                break;
+            default:
+                return '--PARSE_ERROR--';
+            }
+        if ($with_time) {
+            // _____ Digits HHMMSS as a number, plus 1000000 to keep the leading zeros ___
+            $number = '1000000 + ('.$sec.' / 3600) * 10000 + '.
+                      '(('.$sec.' % 3600) / 60) * 100 + '.$sec.' % 60';
+            // ________ Date text followed by the time text (7 digits minus the first) ___
+            $plus   = (($eng == 'mssql') ? ' + ' : ' || ');
+            $expr   = $expr.$plus.'SUBSTRING(CAST('.$number.' AS VARCHAR(7)), 2, 6)';
+            }
+        // _________________________ Empty dates give NULL (NULL, blank or '00000000') ___
+        return '(CASE WHEN '.$date.' IS NULL OR '.$date." IN ('', '00000000') ".
+               'THEN NULL ELSE '.$expr.' END)';
 
         }
 
