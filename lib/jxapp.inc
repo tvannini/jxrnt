@@ -141,7 +141,6 @@ class o2_app {
     public $log_rebuild     = true;    /* Enables log-tables rebuild on struct. changes */
     public $log_db          = false;   /* Name of the DB to be used for log tables      */
     public $record_trace    = false;   /* List of columns for auto tracing on record    */
-    public $fetch_loop      = false;   /* Statement fetching instead of paging in loops */
     public $snapshot_db     = null;    /* Database used for snapshots (jxsess_db)       */
     public $bulk_limit      = 499;     /* Maximum number of records for single insert   */
     public $db_timeout_lock = false;   /* Set lock-timeout for db session               */
@@ -1606,9 +1605,6 @@ class o2_app {
             }
         if (isset($conf['tables_log'])) {
             $this->tables_log = ($conf['tables_log'] ? true : false);
-            }
-        if (isset($conf['fetch_loop'])) {
-            $this->fetch_loop = ($conf['fetch_loop'] ? true : false);
             }
         if (isset($conf['log_db'])) {
             $this->log_db = $conf['log_db'];

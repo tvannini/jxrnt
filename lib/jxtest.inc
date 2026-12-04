@@ -158,7 +158,6 @@ $app->log_backup          = true;
 $app->log_rebuild         = true;
 $app->log_db              = false;
 $app->record_trace        = false;
-$app->fetch_loop          = false;
 $app->snapshot_db         = null;
 $app->bulk_limit          = 499;
 $app->db_timeout_lock     = false;

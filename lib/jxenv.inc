@@ -4001,7 +4001,7 @@ class o2_dbview extends o2_view {
         $select_str = ($this->select_str[$file_name] ?
                        $this->select_str[$file_name] :
                        "*");
-        $fetch_loop = $app->fetch_loop && !$this->no_fetch;
+        $fetch_loop = !$this->no_fetch;
         // ______________________________________________________ Merge SELECT strings ___
         foreach ($this->files as $linkidx => $linktab) {
             if ($linkidx != $this->file->indice && $linktab->link_by_sql) {

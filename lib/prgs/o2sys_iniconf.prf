@@ -500,17 +500,6 @@ $list = array(
                                           "Set this parameter to ON to force Janox to handle errors in the old way.",
                              "default" => "off",
                              "values"  => array("off", "on")),
-   "fetch_loop" => array("rntval"  => null,
-                         "appval"  => null,
-                         "desc"    => "   *** Statement fetching instead of paging in loops ***\n\n".
-                                      "When looping an action on a big dataset not all records are retrieved at the same time ".
-                                      "and pagination is used to go through the entire dataset.\n".
-                                      "When this parameter is ON the very first query statement is saved and used to retrieve next ".
-                                      "records going on fetching on it.\n".
-                                      "This can speed up looping sensibly, because queries are always solved only once, ".
-                                      "regardless the number of returned records.",
-                         "default" => "off",
-                         "values"  => array("off", "on")),
    "tables_create" => array("rntval"  => null,
                             "appval"  => null,
                             "desc"    => "   *** Tables automatic creation ***\n\n".
@@ -1550,7 +1539,6 @@ function o2sys_iniconf_exp_34() {
               '',
               'bug_aggregate',
               'bug_error_flow',
-              'fetch_loop',
               'ai_caller');
 return ($list);
 	} //|o2_fine_exp|
