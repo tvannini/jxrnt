@@ -1,0 +1,294 @@
+<?php
+
+function jxnlq_llm§§prg§_§var_def($task_prg§_§var) {
+	$task_prg§_§var->righe_vis = 1;
+	$task_prg§_§var->definisci("answer", "_o2text");
+	$task_prg§_§var->definisci("error", "_o2text");
+	$task_prg§_§var->definisci("result", "_o2structure");
+		}
+
+function jxnlq_llm§§do_act($o2exe) {
+	$o2exe->s(1) && True && o2act::set("prg§_§var", "result", jxnlq_llm_exp_1()) && $o2exe->e();
+	$o2exe->s(2) && (jxnlq_llm_exp_9999() || $o2exe->e()) && o2act::set("prg§_§var", "result", jxnlq_llm_exp_3()) && $o2exe->e();
+	$o2exe->s(3) && (jxnlq_llm_exp_9999() || $o2exe->e()) && o2act::set("prg§_§var", "result", jxnlq_llm_exp_4()) && $o2exe->e();
+	$o2exe->s(4) && True && o2act::set("prg§_§var", "answer", jxnlq_llm_exp_5()) && $o2exe->e();
+	$o2exe->s(5) && True && o2act::set("prg§_§var", "error", jxnlq_llm_exp_6()) && $o2exe->e();
+	$o2exe->s(6) && True && o2act::ret(2, jxnlq_llm_exp_2()) && $o2exe->e();
+	$o2exe->s(7) && True && o2act::ret(3, jxnlq_llm_exp_7()) && $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_llm_exp_1() {
+	/* The only place that knows how the LLM is called: it runs the Claude Code command.
+	   Parameter 1 = the prompt (the text for the LLM); result = array(answer, error).
+	   Same command on Windows and on Linux: no path and no login are written here. The
+	   account that runs the web server must be able to run "claude" and to log in: how,
+	   is up to the administrator of the machine. If a different way is needed (a path,
+	   a login...), this program is the place to change it. */
+
+	/* The LLM works in UTF-8, the application can be in Windows-1252: the prompt is
+	   converted to UTF-8, the answer is converted back (accented letters) */
+	$app_encoding = $_SESSION['o2_app']->chr_encoding;
+	$prompt       = jx_encode(o2par(1), 'utf-8');
+
+	/* The prompt goes to the command through a file: it is 40 KB and it comes from a
+	   user question, so it must never be part of the command text. The error channel
+	   goes to a second file: a warning inside the answer would break the JXSQL */
+	$file_name   = o2app_dir_tmp() . 'jxnlq_' . date('His') . '_' . mt_rand(1000, 9999);
+	$file_prompt = $file_name . '_prompt.txt';
+	$file_err    = $file_name . '_error.txt';
+	file_put_contents($file_prompt, $prompt);
+
+	/* The command, with a clean session:
+	   - --setting-sources "" and --disable-slash-commands: no settings, no CLAUDE.md,
+	     no skills;
+	   - --tools "": no tools, the model can only answer with text;
+	   - --strict-mcp-config: no connectors;
+	   - --no-session-persistence: nothing is saved of the session;
+	   - --system-prompt: a neutral one, so that it does not act as a programmer */
+	$command = 'claude -p --setting-sources "" --tools "" --disable-slash-commands'
+	         . ' --strict-mcp-config --no-session-persistence'
+	         . ' --system-prompt "You are a helpful assistant."';
+	$redirections = ' < ' . escapeshellarg($file_prompt)
+	              . ' 2> ' . escapeshellarg($file_err);
+
+	/* An answer can take minutes. On Windows PHP counts also the time spent waiting for
+	   the command: the limit is removed for the call, then the saved one is put back */
+	$saved_limit = (int) ini_get('max_execution_time');
+	$output      = array();
+	$code        = 0;
+	$start       = microtime(true);
+	set_time_limit(0);
+	exec($command . $redirections, $output, $code);
+	set_time_limit($saved_limit);
+	$seconds = round(microtime(true) - $start, 1);
+
+	/* Answer, and text of the error channel (warnings, or the reason of a failure). The
+	   encoding is passed on purpose: without it jx_encode does not convert text that is
+	   also valid in Windows-1252, as UTF-8 accented letters are */
+	$answer = jx_encode(trim(implode("\n", $output)), $app_encoding);
+	$notes  = (is_file($file_err) ? trim(file_get_contents($file_err)) : '');
+	$notes  = jx_encode($notes, $app_encoding);
+	unlink($file_prompt);
+	if (is_file($file_err)) {
+		unlink($file_err);
+		}
+	o2log('jxnlq_llm: ' . $seconds . ' s, ' . strlen($answer) . ' bytes', 1);
+
+	/* Exit code not 0 = the command did not work (Claude not found, no login, no
+	   network...): exception with all that is needed to understand, account included */
+	if ($code != 0) {
+		$account = trim((string) exec('whoami'));
+		$message = '*** JXNLQ ERROR *** the LLM command failed, code ' . $code
+		         . '. Web server account: ' . $account
+		         . '. Command: ' . $command
+		         . '. Message: ' . substr(trim($answer . ' ' . $notes), 0, 500)
+		         . '. That account must be able to run the command "claude".';
+		throw new o2_exception($message, o2error_APP);
+		}
+
+	/* Exit code 0 with something on the error channel = a warning (for example "this
+	   sign-in ends on..."): only written in the logs (developer log and warning.log) */
+	if ($notes != '') {
+		if (stripos($notes, 'warning:') === 0) {
+			$notes = ltrim(substr($notes, 8));
+			}
+		$log_text = '*** JXNLQ WARNING *** ' . $notes;
+		o2log($log_text, 1);
+		o2_exception::warning($log_text);
+		}
+
+	$error = '';
+	if ($answer == '') {
+		$error = 'The LLM gave an empty answer.';
+		}
+	$r = array('answer' => $answer, 'error' => $error);
+
+return ($r);
+	} //|o2_fine_exp|
+
+function jxnlq_llm_exp_2() {
+	
+return (o2val('prg§_§var','answer'));
+	} //|o2_fine_exp|
+
+function jxnlq_llm_exp_3() {
+	/* HTTP version of the LLM call, for a local Ollama (step 2 of the action). Each step of the action has its
+	   condition: none = on, exp 9999 = off; to change the LLM, remove the condition of one step and put 9999 on the other.
+	   It calls a local Ollama server (the one behind `ollama run`: it is a web server, here we call it
+	   directly). Parameter 1 = the prompt; result = array(answer, error): error is empty when all went well, else the reason (and no answer).
+	   Only PHP streams are used (no curl, no shell command), like the runtime does: it also works on Windows. */
+
+	/* Settings: for now here, later in the configuration */
+	$url     = 'http://localhost:11434/api/generate';	/* Ollama native API (the OpenAI-compatible one cannot set num_ctx) */
+	$model   = 'gemma2:2b';	/* it must already be downloaded (ollama pull) */
+	$num_ctx = 16384;	/* context in tokens: the prompt is ~12k tokens, the Ollama default (2-4k) would silently CUT it: essential */
+	$timeout = 3600;	/* seconds to wait: without GPU it can take minutes */
+	$threads = 0;	/* CPU threads for the model: 0 = Ollama decides */
+
+	/* PHP stops a script after 30 s by default: raised to the time we are willing to wait */
+	set_time_limit($timeout + 60);
+
+	/* The LLM works in UTF-8, the application can be in Windows-1252: the prompt is converted
+	   (jx_encode converts only what is not valid UTF-8; json_encode below fails on invalid UTF-8) */
+	$prompt = jx_encode(o2par(1), 'utf-8');
+	o2log('jxnlq_llm HTTP: start, ' . $model . ', prompt ' . strlen($prompt) . ' bytes', 1);
+
+	/* What we send, as JSON: stream false = the answer comes all at once; temperature 0 = the same prompt
+	   gives (almost) the same query; keep_alive = the model stays in memory 30 minutes (else 9 GB reloaded) */
+	$body = json_encode(array(
+			'model'      => $model,
+			'prompt'     => $prompt,
+			'stream'     => false,
+			'keep_alive' => '30m',
+			'options'    => array('num_ctx' => $num_ctx, 'temperature' => 0, 'num_thread' => $threads),
+			));
+
+	/* ignore_errors: with an HTTP error (e.g. model not found) PHP still gives the body, where Ollama
+	   writes the reason */
+	$ctx = stream_context_create(array('http' => array(
+			'method'        => 'POST',
+			'header'        => 'Content-Type: application/json',
+			'content'       => $body,
+			'timeout'       => $timeout,
+			'ignore_errors' => true,
+			)));
+
+	$start    = microtime(true);
+	$response = @file_get_contents($url, false, $ctx);	/* @: the failure is handled just below */
+	$seconds  = round(microtime(true) - $start, 1);
+
+	/* One result variable, filled by one of three paths: no connection, an error from Ollama, the answer */
+	$answer = '';
+	$error  = '';
+	if ($response === false) {
+		o2log('jxnlq_llm HTTP: no response after ' . $seconds . ' s from ' . $url, 1);
+		$error = 'The LLM gave no answer (cannot reach ' . $url . ', or timeout: see the log).';
+		}
+	else {
+		/* The reply is JSON: {"response": "the text", ...} or {"error": "the reason"} */
+		$data = json_decode($response, true);
+		if (!is_array($data) || isset($data['error']) || !isset($data['response'])) {
+			$reason = (is_array($data) && isset($data['error'])) ? $data['error'] : substr($response, 0, 300);
+			o2log('jxnlq_llm HTTP: error after ' . $seconds . ' s: ' . $reason, 1);
+			$error = 'The LLM gave no answer: ' . $reason;
+			}
+		else {
+			/* Back to the encoding of the application (the encoding is passed on purpose, see exp 1) */
+			$answer = jx_encode(trim($data['response']), $_SESSION['o2_app']->chr_encoding);
+			o2log('jxnlq_llm HTTP: ' . $model . ', ' . $seconds . ' s, ' . strlen($answer) . ' bytes', 1);
+			/* Ollama's own timings (durations are in nanoseconds): tokens read and written, and how long it took.
+			   If the tokens read are fewer than the prompt has, the start of the prompt was reused from the previous call. */
+			o2log('jxnlq_llm HTTP: read ' . ($data['prompt_eval_count'] ?? '?') . ' tokens in '
+			      . round(($data['prompt_eval_duration'] ?? 0) / 1000000000, 1) . ' s, wrote ' . ($data['eval_count'] ?? '?')
+			      . ' tokens in ' . round(($data['eval_duration'] ?? 0) / 1000000000, 1) . ' s, model load '
+			      . round(($data['load_duration'] ?? 0) / 1000000000, 1) . ' s', 1);
+			if ($answer == '') {
+				$error = 'The LLM gave an empty answer (see the log).';
+				}
+			}
+		}
+	$r = array('answer' => $answer, 'error' => $error);
+return ($r);
+	} //|o2_fine_exp|
+
+function jxnlq_llm_exp_4() {
+	/* HTTP call to any service that speaks the OpenAI protocol "chat completions" (step 3 of the action,
+	   switched off by default). Many services accept it: OpenAI, Azure, GitHub Models, Mistral, Groq,
+	   OpenRouter, Gemini and also Ollama (but through this protocol Ollama cannot set num_ctx: for a
+	   local Ollama use exp 3). Parameter 1 = the prompt; result = array(answer, error): error is empty when all went well, else the reason (and no answer).
+	   Only PHP streams are used (no curl, no shell command), like the runtime does. */
+
+	/* Settings: for now here, later in the ini of the application. The KEY is never written in a file
+	   of the program: it will be read from the ini; empty = no Authorization header is sent. */
+	$url     = 'https://api.openai.com/v1/chat/completions';	/* the address of the service, ending with /chat/completions */
+	$model   = '';	/* the name of the model, as the service calls it (to be set) */
+	$key     = '';	/* secret key of the service (from the ini, see above) */
+	$timeout = 600;	/* seconds to wait for the answer */
+
+	/* PHP stops a script after 30 s by default: raised to the time we are willing to wait */
+	set_time_limit($timeout + 60);
+
+	/* The LLM works in UTF-8, the application can be in Windows-1252: the prompt is converted
+	   (jx_encode converts only what is not valid UTF-8; json_encode below fails on invalid UTF-8) */
+	$prompt = jx_encode(o2par(1), 'utf-8');
+	o2log('jxnlq_llm OpenAI: start, ' . $model . ', prompt ' . strlen($prompt) . ' bytes', 1);
+
+	/* What we send, as JSON: the prompt is one single message of the user; temperature 0 = the same prompt
+	   gives (almost) the same query; stream false = the answer comes all at once */
+	$body = json_encode(array(
+			'model'       => $model,
+			'messages'    => array(array('role' => 'user', 'content' => $prompt)),
+			'temperature' => 0,
+			'stream'      => false,
+			));
+
+	/* The headers: the key goes as "Bearer" (the way of the protocol) only when there is one */
+	$header = "Content-Type: application/json\r\n";
+	if ($key != '') {
+		$header .= 'Authorization: Bearer ' . $key . "\r\n";
+		}
+
+	/* ignore_errors: with an HTTP error (e.g. wrong key or model) PHP still gives the body, where the
+	   service writes the reason */
+	$ctx = stream_context_create(array('http' => array(
+			'method'        => 'POST',
+			'header'        => $header,
+			'content'       => $body,
+			'timeout'       => $timeout,
+			'ignore_errors' => true,
+			)));
+
+	$start    = microtime(true);
+	$response = @file_get_contents($url, false, $ctx);	/* @: the failure is handled just below */
+	$seconds  = round(microtime(true) - $start, 1);
+
+	/* One result variable, filled by one of three paths: no connection, an error from the service, the answer */
+	$answer = '';
+	$error  = '';
+	if ($response === false) {
+		o2log('jxnlq_llm OpenAI: no response after ' . $seconds . ' s from ' . $url, 1);
+		$error = 'The LLM gave no answer (cannot reach ' . $url . ', or timeout: see the log).';
+		}
+	else {
+		/* The reply is JSON: {"choices": [{"message": {"content": "the text"}}], "usage": {...}}
+		   or {"error": {"message": "the reason"}} */
+		$data = json_decode($response, true);
+		if (!is_array($data) || isset($data['error']) || !isset($data['choices'][0]['message']['content'])) {
+			$reason = (is_array($data) && isset($data['error'])) ? (is_array($data['error']) ? ($data['error']['message'] ?? json_encode($data['error'])) : $data['error']) : substr($response, 0, 300);
+			o2log('jxnlq_llm OpenAI: error after ' . $seconds . ' s: ' . $reason, 1);
+			$error = 'The LLM gave no answer: ' . $reason;
+			}
+		else {
+			/* Back to the encoding of the application (the encoding is passed on purpose, see exp 1) */
+			$answer = jx_encode(trim($data['choices'][0]['message']['content']), $_SESSION['o2_app']->chr_encoding);
+			o2log('jxnlq_llm OpenAI: ' . $model . ', ' . $seconds . ' s, ' . strlen($answer) . ' bytes, tokens read '
+			      . ($data['usage']['prompt_tokens'] ?? '?') . ', written ' . ($data['usage']['completion_tokens'] ?? '?'), 1);
+			if ($answer == '') {
+				$error = 'The LLM gave an empty answer (see the log).';
+				}
+			}
+		}
+	$r = array('answer' => $answer, 'error' => $error);
+return ($r);
+	} //|o2_fine_exp|
+
+function jxnlq_llm_exp_5() {
+	
+return (o2val('prg§_§var','result')['answer']);
+	} //|o2_fine_exp|
+
+function jxnlq_llm_exp_6() {
+	
+return (o2val('prg§_§var','result')['error']);
+	} //|o2_fine_exp|
+
+function jxnlq_llm_exp_7() {
+	
+return (o2val('prg§_§var','error'));
+	} //|o2_fine_exp|
+
+function jxnlq_llm_exp_9999() {
+	
+return (false);
+	} //|o2_fine_exp|
+?>
