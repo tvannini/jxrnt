@@ -92,15 +92,16 @@ function jxnlq_prompt_exp_3() {
 	/* JXSQL dialect rules: the functions, how the data are stored, general SQL advice. The examples are in expression 28. They stay in this program (they go to the runtime with it). One day this text may be split into what is JXSQL and what is generic Janox. */
 	$txt = <<<'TXT'
 ## JXSQL
-JXSQL is standard SQL where table names, field names and a few portable operations are written with four Janox functions. Always write table and field names with JXTAB and JXCOL, never as bare names. The names are the logical names given below.
+JXSQL is standard SQL where table names, field names and a few portable operations are written with five Janox functions. Always write table and field names with JXTAB and JXCOL, never as bare names. The names are the logical names given below.
 - JXTAB(table:alias) replaces the table name in FROM and JOIN clauses. Always give an alias, and make it different from the table name. Write JXTAB(...) alone: do not repeat the alias after it.
 - JXCOL(alias:field) replaces every field reference, in any clause (SELECT, ON, WHERE, GROUP BY, ORDER BY). JXCOL(alias:*) means all the fields of that table.
 - JXCONCAT(a, b, ...) concatenates strings. Do not use || or +.
 - JXDATEDIFF(date1, date2) is the number of days from date1 to date2, that is date2 minus date1: positive when date2 is later, negative when it is earlier. Use it for every difference between two dates (days late, days left, age in days), never the date functions of the engine. The arguments are fields written with JXCOL or literals like '20261231', never other functions or expressions. If a date is empty (NULL, '' or '00000000') the result is NULL, so a condition on the result already leaves out the empty dates. An optional third argument, the unit, written bare without quotes, gives the complete months or years elapsed: JXDATEDIFF(date1, date2, month) or year (day is the default). For a difference that includes times use JXDATEDIFF(date1, time1, date2, time2, unit) with unit second (the default), minute or hour, and an empty time counts as midnight; for days always use the form with only the two dates.
+- JXDATEADD(date, n, unit) is the date n units after date, or before it when n is negative, written as text YYYYMMDD like the date fields, so it can be compared with them directly. The unit, written bare without quotes, is day (the default, which can be left out: JXDATEADD(date, n)), month or year. Adding months to a day that the new month does not have gives the last day of that month: JXDATEADD('20260131', 1, month) is '20260228'. The date is a field written with JXCOL or a literal like '20261231', never other functions; n is a number, a field or an arithmetic expression, and its decimals are cut. Use it for every date moved forward or back (a due date 30 days after the invoice date, one year after the start), never the date functions of the engine. If the date is empty (NULL, '' or '00000000') the result is NULL. For a date with a time use JXDATEADD(date, time, n, unit) with unit second, minute, hour (the default) or day: the result is the new date and time together as text of 14 characters YYYYMMDDHHMMSS, whose first 8 characters are the date and the last 6 the time; an empty time counts as midnight.
 - For substrings use the standard SUBSTRING(string, start, length): always three arguments, positions start from 1, and the third argument is the number of characters, not the last position. Never use SUBSTR or the FROM ... FOR form, because the engines differ.
 - Comparisons on text must not depend on upper or lower case, because the engines differ and people type names in any case: when the question gives a name, a code or a word to look for, compare UPPER(field) with the value written in upper case, for example UPPER(JXCOL(a:name)) LIKE '%ROSSI%'. Use LIKE with % when the question gives only a part of the text, = when it gives a whole code.
 - Fields of type L (logical) are stored as one character: '1' means true, any other value or NULL means false. For true write JXCOL(a:field) = '1'; for false write (JXCOL(a:field) <> '1' OR JXCOL(a:field) IS NULL). Never compare a logical field with 0, 1, TRUE or FALSE.
-- Fields of type D (date) are stored as text of 8 characters in the form YYYYMMDD, for example '20261231'. Compare them with string literals of that form, never with DATE '...' or with date functions, and never with a number. To measure the distance between two dates use JXDATEDIFF. A date is empty if it is NULL, '' or '00000000'. When the question gives only an upper limit (before, until, by the end of), also add JXCOL(a:field) > '00000000', otherwise the empty dates are included; a lower limit already excludes them. To look for a missing date write (JXCOL(a:field) IS NULL OR JXCOL(a:field) = '' OR JXCOL(a:field) = '00000000'); for a date that is present write the opposite.
+- Fields of type D (date) are stored as text of 8 characters in the form YYYYMMDD, for example '20261231'. Compare them with string literals of that form, never with DATE '...' or with date functions, and never with a number. To measure the distance between two dates use JXDATEDIFF; to move a date forward or back use JXDATEADD. A date is empty if it is NULL, '' or '00000000'. When the question gives only an upper limit (before, until, by the end of), also add JXCOL(a:field) > '00000000', otherwise the empty dates are included; a lower limit already excludes them. To look for a missing date write (JXCOL(a:field) IS NULL OR JXCOL(a:field) = '' OR JXCOL(a:field) = '00000000'); for a date that is present write the opposite.
 - Fields of type O (time) are stored as text of 6 characters in the form HHMMSS, for example '235959' (hours from 00 to 23). Compare them with string literals of that form, never with TIME '...' or with time functions, and never with a number. There is no empty time: NULL, '' and '000000' all mean midnight. So when the question looks for times before a limit or at midnight, add the NULL and blank cases: (JXCOL(a:field) IS NULL OR JXCOL(a:field) = '' OR JXCOL(a:field) <= '080000'); for times after a limit no special case is needed.
 - Everything else is standard SQL.
 - Row limits (LIMIT, TOP, FETCH FIRST, ROWNUM) depend on the database engine and are not supported: never write them, and ignore any number of rows asked in the question (the 10 in "the last 10 invoices"). If the question asks for the last or most recent rows, order the result in descending order by the most meaningful date or progressive field of the main table (ORDER BY ... DESC); if it asks for the first or oldest rows, order in ascending order. If there is no such field, do not add any ordering.
@@ -736,7 +737,7 @@ return ('');
 	} //|o2_fine_exp|
 
 function jxnlq_prompt_exp_28() {
-	/* Examples of correct JXSQL queries shown to the LLM (the tables are invented, not from the application). Today two
+	/* Examples of correct JXSQL queries shown to the LLM (the tables are invented, not from the application). Today three
 	   examples: more significant ones will be added, and this text will become a file editable from outside. */
 	$txt = <<<'TXT'
 Example:
@@ -749,6 +750,11 @@ Example:
 SELECT JXCOL(o:number), JXDATEDIFF(JXCOL(o:due_date), JXCOL(o:delivery_date)) AS days_late
 FROM JXTAB(orders:o)
 WHERE JXDATEDIFF(JXCOL(o:due_date), JXCOL(o:delivery_date)) > 0
+
+Example:
+SELECT JXCOL(i:number), JXDATEADD(JXCOL(i:issue_date), JXCOL(i:payment_days)) AS due_date
+FROM JXTAB(invoices:i)
+WHERE JXDATEADD(JXCOL(i:issue_date), JXCOL(i:payment_days)) < '20261231'
 
 TXT;
 return ($txt);
