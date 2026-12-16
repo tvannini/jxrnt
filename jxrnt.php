@@ -44,7 +44,7 @@ $jxrel = "3.1.00";
  *
  * @global string $jxbuilt
  */
-$jxbuilt = "20261209";
+$jxbuilt = "20261216";
 
 /**
  * Start execution time
