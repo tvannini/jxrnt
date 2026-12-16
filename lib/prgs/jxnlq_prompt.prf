@@ -47,12 +47,14 @@ function jxnlq_prompt§§do_act($o2exe) {
 	$o2exe->s(18) && (jxnlq_prompt_exp_25() || $o2exe->e()) && o2act::set("prg§_§var", "translation", jxnlq_prompt_exp_27()) && $o2exe->e();
 	$o2exe->s(19) && (jxnlq_prompt_exp_26() || $o2exe->e()) && o2act::set("prg§_§var", "matched", jxnlq_prompt_exp_7()) && $o2exe->e();
 	$o2exe->s(20) && True && o2act::set("prg§_§var", "selected", jxnlq_prompt_exp_8()) && $o2exe->e();
-	$o2exe->s(21) && True && o2act::set("prg§_§var", "added", jxnlq_prompt_exp_10()) && $o2exe->e();
-	$o2exe->s(22) && True && o2act::set("prg§_§var", "structure", jxnlq_prompt_exp_11()) && $o2exe->e();
-	$o2exe->s(23) && True && o2act::set("prg§_§var", "relations", jxnlq_prompt_exp_12()) && $o2exe->e();
-	$o2exe->s(24) && True && o2act::set("prg§_§var", "concepts_text", jxnlq_prompt_exp_20()) && $o2exe->e();
-	$o2exe->s(25) && True && o2act::set("prg§_§var", "prompt", jxnlq_prompt_exp_13()) && $o2exe->e();
-	$o2exe->s(26) && True && o2act::ret(2, jxnlq_prompt_exp_15()) && $o2exe->e();
+	$o2exe->s(21) && True && o2act::set("prg§_§var", "selected", jxnlq_prompt_exp_29()) && $o2exe->e();
+	$o2exe->s(22) && True && o2act::set("prg§_§var", "added", jxnlq_prompt_exp_10()) && $o2exe->e();
+	$o2exe->s(23) && True && o2act::set("prg§_§var", "structure", jxnlq_prompt_exp_11()) && $o2exe->e();
+	$o2exe->s(24) && True && o2act::set("prg§_§var", "relations", jxnlq_prompt_exp_12()) && $o2exe->e();
+	$o2exe->s(25) && True && o2act::set("prg§_§var", "concepts_text", jxnlq_prompt_exp_20()) && $o2exe->e();
+	$o2exe->s(26) && True && o2act::set("prg§_§var", "prompt", jxnlq_prompt_exp_13()) && $o2exe->e();
+	$o2exe->s(27) && True && o2act::ret(2, jxnlq_prompt_exp_15()) && $o2exe->e();
+	$o2exe->s(28) && True && o2act::ret(4, jxnlq_prompt_exp_30()) && $o2exe->e();
 	} //|o2_fine_act|
 
 function jxnlq_prompt_exp_1() {
@@ -103,6 +105,7 @@ JXSQL is standard SQL where table names, field names and a few portable operatio
 - Fields of type L (logical) are stored as one character: '1' means true, any other value or NULL means false. For true write JXCOL(a:field) = '1'; for false write (JXCOL(a:field) <> '1' OR JXCOL(a:field) IS NULL). Never compare a logical field with 0, 1, TRUE or FALSE.
 - Fields of type D (date) are stored as text of 8 characters in the form YYYYMMDD, for example '20261231'. Compare them with string literals of that form, never with DATE '...' or with date functions, and never with a number. To measure the distance between two dates use JXDATEDIFF; to move a date forward or back use JXDATEADD. A date is empty if it is NULL, '' or '00000000'. When the question gives only an upper limit (before, until, by the end of), also add JXCOL(a:field) > '00000000', otherwise the empty dates are included; a lower limit already excludes them. To look for a missing date write (JXCOL(a:field) IS NULL OR JXCOL(a:field) = '' OR JXCOL(a:field) = '00000000'); for a date that is present write the opposite.
 - Fields of type O (time) are stored as text of 6 characters in the form HHMMSS, for example '235959' (hours from 00 to 23). Compare them with string literals of that form, never with TIME '...' or with time functions, and never with a number. There is no empty time: NULL, '' and '000000' all mean midnight. So when the question looks for times before a limit or at midnight, add the NULL and blank cases: (JXCOL(a:field) IS NULL OR JXCOL(a:field) = '' OR JXCOL(a:field) <= '080000'); for times after a limit no special case is needed.
+- Counting and summing: "how many X" (in Italian "quanti X", "quante X", "quante volte") asks HOW MANY X there are. When X is something recorded one by one (documents, customers, operations, events) count the records, with COUNT(DISTINCT ...) on their key if a join repeats them, and never sum a quantity field. Sum the quantity field only when X is what that field measures (grams, pieces, hours, euros) or when the question says "how much" (in Italian "quanto", "quanta") or asks for a total quantity or amount.
 - Everything else is standard SQL.
 - Row limits (LIMIT, TOP, FETCH FIRST, ROWNUM) depend on the database engine and are not supported: never write them, and ignore any number of rows asked in the question (the 10 in "the last 10 invoices"). If the question asks for the last or most recent rows, order the result in descending order by the most meaningful date or progressive field of the main table (ORDER BY ... DESC); if it asks for the first or oldest rows, order in ascending order. If there is no such field, do not add any ordering.
 
@@ -340,9 +343,12 @@ function jxnlq_prompt_exp_8() {
 	   rankings. In the first one the question and its translation compete together: the scores of the two
 	   searches are SUMMED for each table (a table found by both weighs more) and the tables share ONE
 	   limit. The active concepts have their own ranking, so that the topics of a concept do not push out
-	   the tables called by the question: with an active concept 5 tables come from the question and up to 5
-	   from the concept (10 at most); without concepts the best 8 of the question (PROVISIONAL numbers,
-	   8 chosen on 2026-10-19; 5+5 on 2026-10-20). Ties in alphabetical order.
+	   the tables called by the question: the best 8 tables of the question ALWAYS enter, with or without
+	   active concepts, and the concepts ADD up to 5 tables of their own (2026-12-12: a concept may only
+	   add, never take away tables from the question, so saving a concept cannot make worse a question
+	   that worked before; until then the question kept only 5 tables when a concept was active).
+	   PROVISIONAL numbers: 8 chosen on 2026-10-19, 5 for the concepts on 2026-10-20. Ties in
+	   alphabetical order.
 	   Result: plain list of table names. */
 	$matched = o2val('prg§_§var','matched');
 	$index   = o2val('prg§_§var','index');
@@ -377,14 +383,13 @@ function jxnlq_prompt_exp_8() {
 		array_multisort($values, SORT_DESC, $names, SORT_ASC);
 		$ranked[$ranking] = $names;
 		}
-	$from_concepts = count($ranked['concepts']);
-	$selected      = array_slice($ranked['question'], 0, ($from_concepts ? 5 : 8));
+	$selected = array_slice($ranked['question'], 0, 8);
+	/* the tables of the concepts that are not already there, at most 5 */
+	$from_concepts = 0;
 	foreach ($ranked['concepts'] as $name) {
-		if (count($selected) >= 10) {
-			break;
-			}
-		if (!in_array($name, $selected)) {
+		if ($from_concepts < 5 && !in_array($name, $selected)) {
 			$selected[] = $name;
+			$from_concepts++;
 			}
 		}
 return ($selected);
@@ -522,32 +527,66 @@ function jxnlq_prompt_exp_17() {
 	   NO merge here: the entries of the standard file come first, then those of the local file, all kept.
 	   The choice between a standard and a local concept with the same name is made by expression 18,
 	   only among the concepts that are active for the question.
+	   CANDIDATE (parameter 3, optional, 2026-12-14 T114): the text of ONE entry, same format, that the
+	   Teach wants to TRY before saving it. It is treated exactly as if it were already written in the
+	   local file: a local entry with the same name is left out, and the candidate goes in its place, at
+	   the end of the list. So the whole run (active concepts, choice of the tables, prompt) is the one
+	   the user will get after saving it. Nothing is written in the files.
+	   Regex of an item line: group 1 = the name of the item (concept, words, topics, meaning, hint),
+	   group 2 = its text after the colon and the spaces.
 	   Result: list of entries array(concept, words, meaning, hint), standard ones first. */
-	$app     = $_SESSION['o2_app'];
-	$all     = array();
-	/* standard first, local after (the order matters to expression 18) */
+	$app = $_SESSION['o2_app'];
+	$all = array();
+	/* the texts to read, in this order: standard file, local file, candidate */
+	$sources = array();
 	foreach (array('jxnlq_concepts', 'jxnlq_concepts_local') as $file_name) {
 		$file_path = $app->dir_data . $file_name;
-		$entries   = array();
-		$current   = array();
-		if (is_file($file_path)) {
-			foreach (file($file_path, FILE_IGNORE_NEW_LINES) as $line) {
-				if (preg_match('/^(concept|words|topics|meaning|hint):\\s*(.*)$/', rtrim($line), $m)) {
-					if ($m[1] == 'concept' && count($current)) {
-						$entries[] = $current;
-						$current   = array();
-						}
-					$current[$m[1]] = trim($m[2]);
+		$sources[$file_name] = (is_file($file_path) ? file($file_path, FILE_IGNORE_NEW_LINES) : array());
+		}
+	/* the candidate, in UTF-8 like the files (jx_encode converts only what is not valid UTF-8) */
+	$candidate_text = jx_encode(trim(o2par(3)), 'utf-8');
+	$sources['candidate'] = ($candidate_text != '' ? preg_split('/\r\n|\r|\n/', $candidate_text) : array());
+	/* each text becomes a list of entries */
+	$entries = array();
+	foreach ($sources as $source => $lines) {
+		$entries[$source] = array();
+		$current          = array();
+		foreach ($lines as $line) {
+			if (preg_match('/^(concept|words|topics|meaning|hint):\s*(.*)$/', rtrim($line), $m)) {
+				if ($m[1] == 'concept' && count($current)) {
+					$entries[$source][] = $current;
+					$current            = array();
 					}
-				}
-			if (count($current)) {
-				$entries[] = $current;
+				$current[$m[1]] = trim($m[2]);
 				}
 			}
-		foreach ($entries as $entry) {
+		if (count($current)) {
+			$entries[$source][] = $current;
+			}
+		}
+	/* name of the candidate: a local entry with this name is replaced by it */
+	$candidate_name = '';
+	if (count($entries['candidate']) && isset($entries['candidate'][0]['concept'])) {
+		$candidate_name = $entries['candidate'][0]['concept'];
+		}
+	foreach ($entries['jxnlq_concepts'] as $entry) {
+		$all[] = $entry;
+		}
+	foreach ($entries['jxnlq_concepts_local'] as $entry) {
+		$name = (isset($entry['concept']) ? $entry['concept'] : '');
+		if ($candidate_name == '' || $name != $candidate_name) {
 			$all[] = $entry;
 			}
 		}
+	/* only the first entry of the candidate text is used (the Teach writes one); the key 'candidate'
+	   marks it, so that expression 30 can tell whether it became active (the other expressions read
+	   the items by name and ignore this key) */
+	if ($candidate_name != '') {
+		$candidate              = $entries['candidate'][0];
+		$candidate['candidate'] = true;
+		$all[]                  = $candidate;
+		}
+
 return ($all);
 	} //|o2_fine_exp|
 
@@ -558,7 +597,11 @@ function jxnlq_prompt_exp_18() {
 	   The two files (standard, local) are selected here by words, each entry on its own. Only then, among
 	   the ACTIVE ones, a local entry with the same name as an active standard entry replaces it (the
 	   concepts come standard first, so the later one overwrites in $active): if only one of the two is
-	   active, that one is used. Entries with different names are all kept, even with the same words.
+	   active, that one is used. Entries with different names are all kept, even with the same words,
+	   EXCEPT the rule "the most specific wins" (Tommaso, 2026-12-12): when two active concepts were called
+	   by the same word of the question, only the one called by the longer phrase stays. Example: "moroso"
+	   (words: morosi) about customers and "fornitori_morosi" (words: fornitori morosi) about our debts:
+	   "verso quali fornitori siamo morosi" calls both through "morosi", and only the second one stays.
 	   Result: concept name => entry (only the entries with words and meaning). */
 	$accents = array("\xC3\xA0" => 'a', "\xC3\x80" => 'a', "\xC3\xA8" => 'e', "\xC3\x88" => 'e',
 	                 "\xC3\xA9" => 'e', "\xC3\x89" => 'e', "\xC3\xAC" => 'i', "\xC3\x8C" => 'i',
@@ -570,7 +613,9 @@ function jxnlq_prompt_exp_18() {
 		if (empty($c['concept']) || empty($c['words']) || empty($c['meaning'])) {
 			continue;
 			}
-		$hit = false;
+		/* the longest phrase found (number of words) and the words of the question it used */
+		$best_len   = 0;
+		$best_words = array();
 		foreach (explode(',', $c['words']) as $phrase) {
 			$ptext  = strtolower(strtr($phrase, $accents));
 			$pwords = array_filter(explode(' ', preg_replace('/[^a-z0-9]+/', ' ', $ptext)));
@@ -578,7 +623,8 @@ function jxnlq_prompt_exp_18() {
 				continue;
 				}
 			/* the phrase counts if every one of its words is in the question */
-			$all = true;
+			$all  = true;
+			$used = array();
 			foreach ($pwords as $pw) {
 				$found = false;
 				foreach ($qwords as $qw) {
@@ -591,7 +637,8 @@ function jxnlq_prompt_exp_18() {
 						$same = ($cp >= 4 && strlen($pw) - $cp <= 2 && strlen($qw) - $cp <= 2);
 						}
 					if ($same) {
-						$found = true;
+						$found  = true;
+						$used[] = $qw;
 						break;
 						}
 					}
@@ -600,14 +647,30 @@ function jxnlq_prompt_exp_18() {
 					break;
 					}
 				}
-			if ($all) {
-				$hit = true;
-				break;
+			if ($all && count($pwords) > $best_len) {
+				$best_len   = count($pwords);
+				$best_words = $used;
 				}
 			}
-		if ($hit) {
+		if ($best_len > 0) {
+			$c['match_len']   = $best_len;
+			$c['match_words'] = $best_words;
 			$active[$c['concept']] = $c;
 			}
+		}
+	/* the most specific wins: a concept is dropped if another active concept shares a word of the
+	   question with it and was called by a longer phrase */
+	$dropped = array();
+	foreach ($active as $name => $c) {
+		foreach ($active as $other_name => $other) {
+			$shared = array_intersect($c['match_words'], $other['match_words']);
+			if ($other_name !== $name && count($shared) > 0 && $other['match_len'] > $c['match_len']) {
+				$dropped[$name] = true;
+				}
+			}
+		}
+	foreach (array_keys($dropped) as $name) {
+		unset($active[$name]);
 		}
 return ($active);
 	} //|o2_fine_exp|
@@ -759,4 +822,42 @@ WHERE JXDATEADD(JXCOL(i:issue_date), JXCOL(i:payment_days)) < '20261231'
 TXT;
 return ($txt);
 	} //|o2_fine_exp|
+function jxnlq_prompt_exp_29() {
+	/* Tables named in the hint of the active concepts, added to the selected ones. The topics of a
+	   concept select tables only through their words, and a table with few topics in common may stay
+	   out (case of 2026-12-12: the concept "moroso" named ana_comm in its hint, but ana_comm was not
+	   chosen by the topics, so the AI wrote the query on a table it could not see). The Teach writes
+	   in the hint the tables that hold the data when it can see them: here they enter the prompt
+	   directly, with their whole block; their parents follow as usual (expression 10).
+	   Regex: a word made of lowercase letters, digits and underscores (a possible table name); group 0
+	   = the word. Only the words that are tables of the structure file are used, each one once.
+	   Result: plain list of table names, the selected ones first. */
+	$selected = o2val('prg§_§var','selected');
+	$blocks   = o2val('prg§_§var','blocks');
+	foreach (o2val('prg§_§var','active') as $c) {
+		$hint = (isset($c['hint']) ? $c['hint'] : '');
+		preg_match_all('/[a-z0-9_]+/', $hint, $found);
+		foreach ($found[0] as $word) {
+			if (isset($blocks[$word]) && !in_array($word, $selected)) {
+				$selected[] = $word;
+				}
+			}
+		}
+return ($selected);
+	} //|o2_fine_exp|
+
+function jxnlq_prompt_exp_30() {
+	/* Parameter 4: TRUE when the candidate concept of parameter 3 is among the ACTIVE concepts of the
+	   question (expression 18: its words are in the question, and no more specific concept took its
+	   place). FALSE when there is no candidate or it did not become active: then the prompt was built
+	   without it, and a test made with this prompt says nothing about the candidate. */
+	$used = false;
+	foreach (o2val('prg§_§var','active') as $c) {
+		if (!empty($c['candidate'])) {
+			$used = true;
+			}
+		}
+return ($used);
+	} //|o2_fine_exp|
+
 ?>

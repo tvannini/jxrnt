@@ -3,76 +3,126 @@
 function jxnlq_teach§§prg§_§var_def($task_prg§_§var) {
 	$task_prg§_§var->righe_vis = 1;
 	$task_prg§_§var->definisci("answer", "_o2text");
+	$task_prg§_§var->definisci("cand_prompt", "_o2text");
+	$task_prg§_§var->definisci("cand_used", "_o2logical");
+	$task_prg§_§var->definisci("candidate", "_o2text");
 	$task_prg§_§var->definisci("conversation", "_o2text");
 	$task_prg§_§var->definisci("dialog", "_o2text");
 	$task_prg§_§var->definisci("feedback", "_o2text");
 	$task_prg§_§var->definisci("llm_error", "_o2text");
+	$task_prg§_§var->definisci("mode", "_o2text");
+	$task_prg§_§var->definisci("more_tables", "_o2text");
+	$task_prg§_§var->definisci("retry", "_o2logical");
+	$task_prg§_§var->definisci("test_error", "_o2text");
+	$task_prg§_§var->definisci("test_html", "_o2structure");
+	$task_prg§_§var->definisci("test_jxsql", "_o2text");
+	$task_prg§_§var->definisci("test_llm_error", "_o2text");
+	$task_prg§_§var->definisci("test_note", "_o2text");
+	$task_prg§_§var->definisci("test_ok", "_o2logical");
+	$task_prg§_§var->definisci("test_raw", "_o2text");
+	$task_prg§_§var->definisci("test_rows", "_o2structure");
 		}
 function jxnlq_teach§§main_form_def($form_main) {
-	$form_main->x(300);
-	$form_main->y(230);
-	$form_main->larghezza(600);
+	$form_main->x(360);
+	$form_main->y(290);
+	$form_main->larghezza(680);
 	$form_main->altezza(460);
-	$form_main->align_o("Center");
 	$form_main->align_v("Middle");
-	$form_main->titolo("JXNLQ teach");
-	$ctrl_lbl_dialog = $form_main->ctrldef("lbl_dialog", "label", "", "", "");
-		$ctrl_lbl_dialog->x(10);
-		$ctrl_lbl_dialog->y(8);
-		$ctrl_lbl_dialog->larghezza(400);
-		$ctrl_lbl_dialog->altezza(18);
-		$ctrl_lbl_dialog->label("Dialogue with the LLM about the result:");
-	$ctrl_txt_dialog = $form_main->ctrldef("txt_dialog", "text", "", "prg§_§var", "dialog");
-		$ctrl_txt_dialog->x(10);
-		$ctrl_txt_dialog->y(30);
-		$ctrl_txt_dialog->larghezza(580);
-		$ctrl_txt_dialog->altezza(200);
-		$ctrl_txt_dialog->expand("B");
-		$ctrl_txt_dialog->modificabile(jxnlq_teach_exp_8());
-	$ctrl_lbl_feedback = $form_main->ctrldef("lbl_feedback", "label", "", "", "");
-		$ctrl_lbl_feedback->x(10);
-		$ctrl_lbl_feedback->y(250);
-		$ctrl_lbl_feedback->larghezza(580);
-		$ctrl_lbl_feedback->altezza(18);
-		$ctrl_lbl_feedback->label("Your message (what is wrong in the result, or the answer to the LLM):");
-	$ctrl_txt_feedback = $form_main->ctrldef("txt_feedback", "text", "", "prg§_§var", "feedback");
-		$ctrl_txt_feedback->x(10);
-		$ctrl_txt_feedback->y(270);
-		$ctrl_txt_feedback->larghezza(580);
-		$ctrl_txt_feedback->altezza(100);
-		$ctrl_txt_feedback->expand("H");
+	$form_main->align_o("Center");
+	$form_main->titolo("Natural Language Querying - Teach");
+	$ctrl_o2separator2 = $form_main->ctrldef("o2separator2", "line", "", "", "");
+		$ctrl_o2separator2->x(10);
+		$ctrl_o2separator2->y(360);
+		$ctrl_o2separator2->larghezza(660);
+		$ctrl_o2separator2->altezza(10);
+		$ctrl_o2separator2->expand("H");
+	$ctrl_o2multipage4 = $form_main->ctrldef("o2multipage4", "multipage", "", "", "");
+		$ctrl_o2multipage4->x(10);
+		$ctrl_o2multipage4->y(220);
+		$ctrl_o2multipage4->larghezza(350);
+		$ctrl_o2multipage4->altezza(130);
+		$ctrl_o2multipage4->expand("H");
+		$ctrl_o2multipage4->label(array("Tell Whiz"));
+		$ctrl_o2multipage4->buttons("T");
 	$ctrl_btn_tell = $form_main->ctrldef("btn_tell", "button", "", "", "");
 		$ctrl_btn_tell->x(10);
 		$ctrl_btn_tell->y(380);
 		$ctrl_btn_tell->larghezza(110);
-		$ctrl_btn_tell->altezza(28);
+		$ctrl_btn_tell->altezza(30);
 		$ctrl_btn_tell->azione("tell");
 		$ctrl_btn_tell->label("Send &message");
 	$ctrl_btn_save = $form_main->ctrldef("btn_save", "button", "", "", "");
 		$ctrl_btn_save->x(130);
 		$ctrl_btn_save->y(380);
-		$ctrl_btn_save->larghezza(110);
-		$ctrl_btn_save->altezza(28);
+		$ctrl_btn_save->larghezza(90);
+		$ctrl_btn_save->altezza(30);
+		$ctrl_btn_save->modificabile(jxnlq_teach_exp_16());
 		$ctrl_btn_save->azione("save_concept");
 		$ctrl_btn_save->label("Sa&ve entry");
-		$ctrl_btn_save->modificabile(jxnlq_teach_exp_16());
 	$ctrl_btn_close = $form_main->ctrldef("btn_close", "button", "", "", "");
-		$ctrl_btn_close->x(250);
+		$ctrl_btn_close->x(580);
 		$ctrl_btn_close->y(380);
-		$ctrl_btn_close->larghezza(110);
-		$ctrl_btn_close->altezza(28);
+		$ctrl_btn_close->larghezza(90);
+		$ctrl_btn_close->altezza(30);
 		$ctrl_btn_close->azione("close");
 		$ctrl_btn_close->label("&Close");
+	$ctrl_o2multipage2 = $form_main->ctrldef("o2multipage2", "multipage", "", "", "");
+		$ctrl_o2multipage2->x(370);
+		$ctrl_o2multipage2->y(10);
+		$ctrl_o2multipage2->larghezza(300);
+		$ctrl_o2multipage2->altezza(340);
+		$ctrl_o2multipage2->expand("B");
+		$ctrl_o2multipage2->label(array("Actual result"));
+		$ctrl_o2multipage2->buttons("T");
+	$ctrl_o2multipage3 = $form_main->ctrldef("o2multipage3", "multipage", "", "", "");
+		$ctrl_o2multipage3->x(10);
+		$ctrl_o2multipage3->y(10);
+		$ctrl_o2multipage3->larghezza(350);
+		$ctrl_o2multipage3->altezza(200);
+		$ctrl_o2multipage3->expand("B");
+		$ctrl_o2multipage3->label(array("Dialogue with Whiz about the result"));
+		$ctrl_o2multipage3->buttons("T");
+	$ctrl_o2htmlarea2 = $form_main->ctrldef("o2htmlarea2", "htmlarea", "", "", "");
+		$ctrl_o2htmlarea2->x(370);
+		$ctrl_o2htmlarea2->y(380);
+		$ctrl_o2htmlarea2->larghezza(120);
+		$ctrl_o2htmlarea2->altezza(30);
+		$ctrl_o2htmlarea2->expand("H");
+	$ctrl_html_test = $form_main->ctrldef("html_test", "htmlarea", "o2multipage2", "", "");
+		$ctrl_html_test->x(10);
+		$ctrl_html_test->y(20);
+		$ctrl_html_test->larghezza(280);
+		$ctrl_html_test->altezza(310);
+		$ctrl_html_test->expand("B");
+		$ctrl_html_test->info_padre(array(0));
+		$ctrl_html_test->html(jxnlq_teach_exp_37());
+	$ctrl_o2htmlarea3 = $form_main->ctrldef("o2htmlarea3", "htmlarea", "o2multipage3", "", "");
+		$ctrl_o2htmlarea3->x(10);
+		$ctrl_o2htmlarea3->y(30);
+		$ctrl_o2htmlarea3->larghezza(330);
+		$ctrl_o2htmlarea3->altezza(160);
+		$ctrl_o2htmlarea3->expand("B");
+		$ctrl_o2htmlarea3->info_padre(array(0));
+		$ctrl_o2htmlarea3->html(jxnlq_teach_exp_42());
+	$ctrl_o2textarea2 = $form_main->ctrldef("o2textarea2", "text", "o2multipage4", "prg§_§var", "feedback");
+		$ctrl_o2textarea2->x(0);
+		$ctrl_o2textarea2->y(20);
+		$ctrl_o2textarea2->larghezza(350);
+		$ctrl_o2textarea2->altezza(110);
+		$ctrl_o2textarea2->expand("H");
+		$ctrl_o2textarea2->info_padre(array(0));
 		}
 
-function jxnlq_teach§§tell_act($o2exe) {
-	$o2exe->s(1) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "conversation", jxnlq_teach_exp_1()) && $o2exe->e();
-	$o2exe->s(2) && (jxnlq_teach_exp_13() || $o2exe->e()) && o2act::call(jxnlq_teach_exp_11(), False, jxnlq_teach_exp_5(), "prg§_§var§§answer", "prg§_§var§§llm_error") && $o2exe->e();
-	$o2exe->s(3) && (jxnlq_teach_exp_14() || $o2exe->e()) && o2act::set("prg§_§var", "answer", jxnlq_teach_exp_15()) && $o2exe->e();
-	$o2exe->s(4) && (jxnlq_teach_exp_14() || $o2exe->e()) && o2act::set("prg§_§var", "llm_error", jxnlq_teach_exp_12()) && $o2exe->e();
-	$o2exe->s(5) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "dialog", jxnlq_teach_exp_3()) && $o2exe->e();
-	$o2exe->s(6) && (jxnlq_teach_exp_10() || $o2exe->e()) && o2act::set("prg§_§var", "conversation", jxnlq_teach_exp_2()) && $o2exe->e();
-	$o2exe->s(7) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "feedback", jxnlq_teach_exp_7()) && $o2exe->e();
+function jxnlq_teach§§after_test_act($o2exe) {
+	$o2exe->s(1) && True && o2act::set("prg§_§var", "retry", jxnlq_teach_exp_31()) && $o2exe->e();
+	$o2exe->s(2) && (jxnlq_teach_exp_41() || $o2exe->e()) && o2act::set("prg§_§var", "conversation", jxnlq_teach_exp_32()) && $o2exe->e();
+	$o2exe->s(3) && (jxnlq_teach_exp_41() || $o2exe->e()) && o2act::call(jxnlq_teach_exp_11(), False, jxnlq_teach_exp_5(), "prg§_§var§§answer", "prg§_§var§§llm_error") && $o2exe->e();
+	$o2exe->s(4) && (jxnlq_teach_exp_41() || $o2exe->e()) && o2act::set("prg§_§var", "dialog", jxnlq_teach_exp_33()) && $o2exe->e();
+	$o2exe->s(5) && (jxnlq_teach_exp_38() || $o2exe->e()) && o2act::set("prg§_§var", "conversation", jxnlq_teach_exp_2()) && $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_teach§§close_act($o2exe) {
+	$o2exe->s(1) && True && o2act::close()&& $o2exe->e();
 	} //|o2_fine_act|
 
 function jxnlq_teach§§save_concept_act($o2exe) {
@@ -80,20 +130,50 @@ function jxnlq_teach§§save_concept_act($o2exe) {
 	$o2exe->s(2) && (jxnlq_teach_exp_17() || $o2exe->e()) && o2act::close()&& $o2exe->e();
 	} //|o2_fine_act|
 
-function jxnlq_teach§§close_act($o2exe) {
-	$o2exe->s(1) && True && o2act::close()&& $o2exe->e();
-	} //|o2_fine_act|
-
 function jxnlq_teach§§start_act($o2exe) {
 	$o2exe->s(1) && True && o2act::script(jxnlq_teach_exp_9()) && $o2exe->e();
-	$o2exe->s(2) && (jxnlq_teach_exp_19() || $o2exe->e()) && o2act::set("prg§_§var", "feedback", jxnlq_teach_exp_18()) && $o2exe->e();
-	$o2exe->s(3) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "conversation", jxnlq_teach_exp_1()) && $o2exe->e();
-	$o2exe->s(4) && (jxnlq_teach_exp_13() || $o2exe->e()) && o2act::call(jxnlq_teach_exp_11(), False, jxnlq_teach_exp_5(), "prg§_§var§§answer", "prg§_§var§§llm_error") && $o2exe->e();
-	$o2exe->s(5) && (jxnlq_teach_exp_14() || $o2exe->e()) && o2act::set("prg§_§var", "answer", jxnlq_teach_exp_15()) && $o2exe->e();
-	$o2exe->s(6) && (jxnlq_teach_exp_14() || $o2exe->e()) && o2act::set("prg§_§var", "llm_error", jxnlq_teach_exp_12()) && $o2exe->e();
+	$o2exe->s(2) && True && o2act::set("prg§_§var", "mode", jxnlq_teach_exp_20()) && $o2exe->e();
+	$o2exe->s(3) && (jxnlq_teach_exp_39() || $o2exe->e()) && o2act::set("prg§_§var", "test_html", jxnlq_teach_exp_27()) && $o2exe->e();
+	$o2exe->s(4) && (jxnlq_teach_exp_39() || $o2exe->e()) && o2act::call("tools/jxsql_get_dataset", False, jxnlq_teach_exp_40(), null, "prg§_§var§§test_rows", "prg§_§var§§test_error", "prg§_§var§§test_html") && $o2exe->e();
+	$o2exe->s(5) && (jxnlq_teach_exp_19() || $o2exe->e()) && o2act::set("prg§_§var", "feedback", jxnlq_teach_exp_18()) && $o2exe->e();
+	$o2exe->s(6) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "more_tables", jxnlq_teach_exp_21()) && $o2exe->e();
+	$o2exe->s(7) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "conversation", jxnlq_teach_exp_1()) && $o2exe->e();
+	$o2exe->s(8) && (jxnlq_teach_exp_13() || $o2exe->e()) && o2act::call(jxnlq_teach_exp_11(), False, jxnlq_teach_exp_5(), "prg§_§var§§answer", "prg§_§var§§llm_error") && $o2exe->e();
+	$o2exe->s(9) && (jxnlq_teach_exp_14() || $o2exe->e()) && o2act::set("prg§_§var", "answer", jxnlq_teach_exp_15()) && $o2exe->e();
+	$o2exe->s(10) && (jxnlq_teach_exp_14() || $o2exe->e()) && o2act::set("prg§_§var", "llm_error", jxnlq_teach_exp_12()) && $o2exe->e();
+	$o2exe->s(11) && True && o2act::exe("test_concept", True, "") && $o2exe->e();
+	$o2exe->s(12) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "dialog", jxnlq_teach_exp_3()) && $o2exe->e();
+	$o2exe->s(13) && (jxnlq_teach_exp_10() || $o2exe->e()) && o2act::set("prg§_§var", "conversation", jxnlq_teach_exp_2()) && $o2exe->e();
+	$o2exe->s(14) && True && o2act::exe("after_test", True, "") && $o2exe->e();
+	$o2exe->s(15) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "feedback", jxnlq_teach_exp_7()) && $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_teach§§tell_act($o2exe) {
+	$o2exe->s(1) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "more_tables", jxnlq_teach_exp_21()) && $o2exe->e();
+	$o2exe->s(2) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "conversation", jxnlq_teach_exp_1()) && $o2exe->e();
+	$o2exe->s(3) && (jxnlq_teach_exp_13() || $o2exe->e()) && o2act::call(jxnlq_teach_exp_11(), False, jxnlq_teach_exp_5(), "prg§_§var§§answer", "prg§_§var§§llm_error") && $o2exe->e();
+	$o2exe->s(4) && (jxnlq_teach_exp_14() || $o2exe->e()) && o2act::set("prg§_§var", "answer", jxnlq_teach_exp_15()) && $o2exe->e();
+	$o2exe->s(5) && (jxnlq_teach_exp_14() || $o2exe->e()) && o2act::set("prg§_§var", "llm_error", jxnlq_teach_exp_12()) && $o2exe->e();
+	$o2exe->s(6) && True && o2act::exe("test_concept", True, "") && $o2exe->e();
 	$o2exe->s(7) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "dialog", jxnlq_teach_exp_3()) && $o2exe->e();
 	$o2exe->s(8) && (jxnlq_teach_exp_10() || $o2exe->e()) && o2act::set("prg§_§var", "conversation", jxnlq_teach_exp_2()) && $o2exe->e();
-	$o2exe->s(9) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "feedback", jxnlq_teach_exp_7()) && $o2exe->e();
+	$o2exe->s(9) && True && o2act::exe("after_test", True, "") && $o2exe->e();
+	$o2exe->s(10) && (jxnlq_teach_exp_4() || $o2exe->e()) && o2act::set("prg§_§var", "feedback", jxnlq_teach_exp_7()) && $o2exe->e();
+	} //|o2_fine_act|
+
+function jxnlq_teach§§test_concept_act($o2exe) {
+	$o2exe->s(1) && (jxnlq_teach_exp_22() || $o2exe->e()) && o2act::set("prg§_§var", "candidate", jxnlq_teach_exp_23()) && $o2exe->e();
+	$o2exe->s(2) && (jxnlq_teach_exp_22() || $o2exe->e()) && o2act::set("prg§_§var", "test_raw", jxnlq_teach_exp_15()) && $o2exe->e();
+	$o2exe->s(3) && (jxnlq_teach_exp_22() || $o2exe->e()) && o2act::set("prg§_§var", "test_llm_error", jxnlq_teach_exp_15()) && $o2exe->e();
+	$o2exe->s(4) && (jxnlq_teach_exp_22() || $o2exe->e()) && o2act::set("prg§_§var", "test_jxsql", jxnlq_teach_exp_15()) && $o2exe->e();
+	$o2exe->s(5) && (jxnlq_teach_exp_22() || $o2exe->e()) && o2act::set("prg§_§var", "test_error", jxnlq_teach_exp_15()) && $o2exe->e();
+	$o2exe->s(6) && (jxnlq_teach_exp_22() || $o2exe->e()) && o2act::set("prg§_§var", "test_html", jxnlq_teach_exp_27()) && $o2exe->e();
+	$o2exe->s(7) && (jxnlq_teach_exp_22() || $o2exe->e()) && o2act::call("tools/jxnlq_prompt", False, jxnlq_teach_exp_24(), "prg§_§var§§cand_prompt", jxnlq_teach_exp_34(), "prg§_§var§§cand_used") && $o2exe->e();
+	$o2exe->s(8) && (jxnlq_teach_exp_25() || $o2exe->e()) && o2act::call(jxnlq_teach_exp_11(), False, jxnlq_teach_exp_35(), "prg§_§var§§test_raw", "prg§_§var§§test_llm_error") && $o2exe->e();
+	$o2exe->s(9) && (jxnlq_teach_exp_22() || $o2exe->e()) && o2act::set("prg§_§var", "test_jxsql", jxnlq_teach_exp_26()) && $o2exe->e();
+	$o2exe->s(10) && (jxnlq_teach_exp_28() || $o2exe->e()) && o2act::call("tools/jxsql_get_dataset", False, jxnlq_teach_exp_36(), null, "prg§_§var§§test_rows", "prg§_§var§§test_error", "prg§_§var§§test_html") && $o2exe->e();
+	$o2exe->s(11) && (jxnlq_teach_exp_22() || $o2exe->e()) && o2act::set("prg§_§var", "test_ok", jxnlq_teach_exp_29()) && $o2exe->e();
+	$o2exe->s(12) && (jxnlq_teach_exp_22() || $o2exe->e()) && o2act::set("prg§_§var", "test_note", jxnlq_teach_exp_30()) && $o2exe->e();
 	} //|o2_fine_act|
 
 function jxnlq_teach_exp_1() {
@@ -120,34 +200,67 @@ function jxnlq_teach_exp_1() {
 		$instr = <<<'TXT'
 You help to improve the knowledge of the LLM about a business application. Below you find the description of the tables, relations and JXSQL rules that you were given, the question of the user and the JXSQL query that you wrote. The user says that the result is not what he expected.
 Find out which concept of the question was not understood: a word or an expression whose meaning is not clear from the tables description (for example what "paid" means for an invoice).
-- Talk to the user in the language of his question (Italian or English), in application terms: never mention table or field names to him.
+- Talk to the user in the language of his question (Italian or English), in application terms: never mention table or field names to him. Address him informally and always in the same way, in every message and in the lines summary, passed and failed (in Italian use "tu", never "Lei"). The only markup allowed is **bold**, used little: for the main number found and, in the line summary, for the few words that say that you create a new concept or update one. Never in the other lines of the entry.
 - Ask at most ONE short question at a time. A useful question is where, in the application (screen, menu, panel), he sees that information, or what it means for him.
-- Never ask again what the user has already told you: if he said where he sees the information, or that everything is in the same screen, do not ask it again for each piece. Ask only what is still missing to write a correct entry: where he sees the information (screen, menu, panel) and, for a calculation, its rule and its period. Ask at most THREE questions in all: after the third answer of the user write the entry with what you know, even if something is missing. If the user says that it is enough or that he has nothing to add, write the entry at once. If he says that the result is wrong, first ask what is wrong. Never guess where the data is from the names of the topics.
+- Never ask again what the user has already told you: if he said where he sees the information, or that everything is in the same screen, do not ask it again for each piece. Ask only what is still missing to write a correct entry: where he sees the information (screen, menu, panel) and, for a calculation, its rule. Ask at most THREE questions in all: after the third answer of the user write the entry with what you know, even if something is missing. If the user says that it is enough or that he has nothing to add, write the entry at once. If he says that the result is wrong, first ask what is wrong. Never guess where the data is from the names of the topics.
+- A concept is the meaning of ONE word or expression, valid in EVERY question that uses it. The other parts of this question (the period, such as "last year"; the counts, totals and percentages; the groupings; the single items named) are NOT part of the concept: the query handles them each time. Never ask the user about them and never write them in the entry. A period belongs to a concept only when the word itself is a period (for example "stagione" or "esercizio").
 - Compare what you learn with the concepts already defined (listed below). If it corrects, completes or refines one of them (judge by the meaning, not by the name), the entry you write REPLACES that concept: write the whole integrated entry (keep what is still right, add the new rule, change what is wrong; you are free to rewrite it) and give it, in the line concept:, EXACTLY the name of that concept, copied from the list. If it is really a different concept, give it a new name that is not in the list.
 - When you have understood, answer ONLY with an entry in this format and nothing else (not even a comment line):
 concept: <short name in English, lowercase, underscores>
 words: <the words and expressions that call this concept, in Italian AND in English: inflected forms and synonyms, separated by commas>
+  (A single word is fine when it has one meaning in the application. But if a concept already defined uses the same word with ANOTHER meaning, for example "morosi" for customers in arrears and now our arrears towards suppliers, write here only phrases that contain the subject, such as "fornitori morosi", "siamo morosi", "suppliers in arrears", never the shared word alone: when both concepts match a question, the one matched by the longer phrase is used. Do not change the other concept.)
 topics: <3 to 6 words chosen ONLY from the list of the topics of the application given below: first those of the screens, menus and panels where the user says that he sees the data of this concept, then the ones that best identify the tables where the data is, separated by commas>
 meaning: <the meaning in the words of the user, in English, without table names>
-hint: <how to find or calculate the answer, in words: which information to use, which period, what is estimated and what is recorded, what the result must be. Name tables and fields only if the description of the tables is given to you below. NEVER write a complete query and NEVER copy the query shown to you: it is not necessarily right.>
+hint: <how to find or calculate the answer, in words: which information to use, what is estimated and what is recorded. Name tables and fields only if the description of the tables is given to you below. NEVER write a complete query and NEVER copy the query shown to you: it is not necessarily right.>
+summary: <for the user, in the language of his question, ONE line: what you understood, in his words, and whether it updates a concept already defined or creates a new one>
+passed: <for the user, in his language, ONE line shown if the automatic test of this entry works: the result is on the right, it has {rows} rows (write {rows} as it is), and if it is right he presses "Save entry" to keep it>
+failed: <for the user, in his language, ONE line shown if the automatic test fails: this definition is discarded>
+(The lines summary, passed and failed are only shown to the user: they are not saved.)
 
 TXT;
-		/* No JXSQL (parameter 3 empty): jxnlq_prompt found no table for the question, so there is no query to
-		   correct. The user can still teach a word that the application does not know (for example his jargon
-		   for an item): the first paragraph of the instructions is replaced and the description of the
-		   tables and the query are left out (parameter 1 is then only the "no table found" message). */
-		$nosql = (trim(o2par(3)) === '');
-		if ($nosql) {
+		/* The way of working was decided at the start from parameter 3 (expression 20):
+		   - "query": the AI wrote a query and the user corrects its result (the instructions above);
+		   - "no_table": jxnlq_prompt found no table for the question, so there is no query to correct.
+		     The user can still teach a word that the application does not know (for example his
+		     jargon for an item): the first paragraph of the instructions is replaced and the
+		     description of the tables is left out (parameter 1 is then only the "no table found"
+		     message);
+		   - "no_query": the tables were found but the AI wrote no query, only its reasons in comment
+		     lines (parameter 3). The first paragraph is replaced; the description of the tables and
+		     the text of the AI are given, so the hint can name tables and fields. */
+		$mode = o2val('prg§_§var','mode');
+		if ($mode === 'no_table') {
 			$instr = preg_replace('/^You help to improve[^\r\n]*/', 'You help to improve the knowledge of the LLM about a business application. Below you find the question of the user: no table of the application was found for it, so no query could be written. A word or an expression of the question is not known (for example the jargon of the user for an item of the application). Find out what it means for him and where it lives in the application. The description of the tables is not available to you now: put in the meaning everything that the user says about what it is and how it is calculated, in words, and leave the hint line EMPTY (you cannot say which tables or fields to use: the hint is written later, when the user corrects the first query and the tables are visible).', $instr, 1);
 			$instr = preg_replace('/^hint:[^\r\n]*/m', 'hint:', $instr, 1);
 			}
+		elseif ($mode === 'no_query') {
+			$instr = preg_replace('/^You help to improve[^\r\n]*/', 'You help to improve the knowledge of the LLM about a business application. Below you find the description of the tables, relations and JXSQL rules that you were given, the question of the user and the answer that you gave: you could NOT write a query, and your answer says why. Find out with the user what is missing: a word or an expression of the question whose meaning is not clear, or a concept already defined (listed below) that asks for information that the tables do not have. If a concept already defined is the cause, the entry you write corrects it: same name, and a meaning and a hint that can be answered with the tables described.', $instr, 1);
+			}
+		/* Second way to end the dialogue, without a concept (Tommaso, 2026-12-15): the words were clear and only
+		   the form of the answer was wrong (it summed instead of counting, another period or detail...). The LLM
+		   rewrites the question, which is tried like an entry; there is nothing to save. Only when a query exists. */
+		if ($mode === 'query') {
+			$instr .= <<<'TXT'
+BEFORE you write an entry, decide what was wrong in the query:
+- A WORD of the question was not understood (what it is, how it is calculated, where it is recorded): it is a concept, write the entry above.
+- The words were understood and only the FORM of the answer was wrong: a sum instead of a count or the opposite, another period, detail, grouping or order, a column more or less. This is NOT a concept and an entry would spoil the other questions that use the same word. Rewrite the question so that it cannot be misread and answer ONLY in this format, nothing else:
+question: <the question of the user rewritten in his language, ONE short line, as a person would ask it, complete by itself: keep his words for the things of the application and say plainly the form that he wants, without explaining what he does not want. The new query is written from this line alone: say in it also the conditions that your query applied and that he did not contest (for example only the plants still growing), otherwise they are lost; no table or field names, no bold>
+summary: <for the user, in his language, ONE short line that only introduces the question rewritten, which is shown right below it, and ends with a colon. In Italian: "Riformulo la domanda in questo modo:". Do not say that something was misread, nor that no concept is needed>
+passed: <for the user, in his language, ONE line shown if the question rewritten works: the new result is on the right; if it is right there is nothing to save, next time he can ask it this way>
+failed: <for the user, in his language, ONE line shown if it does not work>
+
+TXT;
+			}
+		$with_tables = ($mode !== 'no_table');
 		$conv = $instr . "\n## Concepts already defined (empty if none)\n" . $known .
 		        "\n\n## Topics of the application (choose the words of the line topics only here)\n" . $topics .
-		        ($nosql ? '' : "\n\n## Description of the application given to you\n" . o2par(1)) .
+		        ($with_tables ? "\n\n## Description of the application given to you\n" . o2par(1) : '') .
 		        "\n\n## Question of the user\n" . o2par(2) .
-		        ($nosql ? '' : "\n\n## JXSQL you wrote\n" . o2par(3));
+		        ($mode === 'query' ? "\n\n## JXSQL you wrote\n" . o2par(3) : '') .
+		        ($mode === 'no_query' ? "\n\n## Your answer (no query)\n" . o2par(3) : '');
 		}
-	$conv .= "\n\nUSER: " . $message;
+	/* the message of the user, followed by the tables found by his words (expression 21, empty if none) */
+	$conv .= "\n\nUSER: " . $message . o2val('prg§_§var','more_tables');
 return ($conv);
 	} //|o2_fine_exp|
 
@@ -178,12 +291,50 @@ function jxnlq_teach_exp_3() {
 		if (preg_match('/^concept:[ \\t]*(\\S+)/', $answer, $mn) && is_file($file)) {
 			$update = (preg_match('/^concept:[ \\t]*' . preg_quote($mn[1], '/') . '[ \\t]*$/m', file_get_contents($file)) == 1);
 			}
-		$answer  = ($update ? 'I update the concept "' . $mn[1] . '". ' : 'I create a new concept. ') .
-		           "Meaning:\n" . $meaning . "\n\nPress \"Save entry\" to keep it.";
+		/* Lines for the user written by the LLM in the language of the dialogue (summary, passed, failed:
+		   Tommaso 2026-12-14). When one is missing the English text of the program is used instead. */
+		$say = array();
+		foreach (array('summary', 'passed', 'failed') as $key) {
+			$say[$key] = (preg_match('/^' . $key . ':[ \\t]*(.*)$/m', $answer, $ms) ? trim($ms[1]) : '');
+			}
+		$rows = o2val('prg§_§var','test_rows');
+		$rows = (is_array($rows) ? count($rows) : 0);
+		if ($say['summary'] === '') {
+			$say['summary'] = ($update ? 'I **update the concept** "' . $mn[1] . '". ' : 'I create a **new concept**. ') .
+			                  "Meaning:\n" . $meaning;
+			}
+		if ($say['passed'] === '') {
+			$say['passed'] = 'Test passed: {rows} rows, see the result on the right. If it is right, press "Save entry" to keep it.';
+			}
+		if ($say['failed'] === '') {
+			$say['failed'] = 'Test FAILED: this definition is discarded.';
+			}
+		/* the outcome of the automatic test (action test_concept): only a tested entry can be saved */
+		$outcome = (o2val('prg§_§var','test_ok') ? str_replace('{rows}', $rows, $say['passed']) : $say['failed']);
+		/* first line = marker read by exp 42, which shows it as a colored band: [+concept: name] for a new
+		   concept, [~concept: name] for an update (decided here from the file, not by the LLM) */
+		$marker  = '[' . ($update ? '~' : '+') . 'concept: ' . (isset($mn[1]) ? $mn[1] : '') . "]\n";
+		$answer  = $marker . $say['summary'] . "\n\n" . $outcome;
 		}
-	/* the automatic opening message (exp 18) is not shown as if the user had written it */
+	/* The answer is the question rewritten (exp 43): no concept, so no band. The user sees a line that introduces it, the
+	   new question in bold italic (three asterisks, see exp 42) and the outcome of the test. The lines are written by the LLM in his language. */
+	elseif (o2exp(43)) {
+		$say = array('summary' => 'I rephrase the question this way:',
+		             'passed'  => 'The new result is on the right. There is nothing to save: next time ask it this way.',
+		             'failed'  => 'The question rewritten did not work.');
+		foreach (array('summary', 'passed', 'failed') as $key) {
+			/* regex: the line that starts with the key and a colon; group 1 = its text */
+			if (preg_match('/^' . $key . ':[ \\t]*(\\S.*)$/m', $answer, $ms)) {
+				$say[$key] = trim($ms[1]);
+				}
+			}
+		$outcome = (o2val('prg§_§var','test_ok') ? $say['passed'] : $say['failed']);
+		$answer  = $say['summary'] . "\n\n***" . o2exp(24) . "***\n\n" . $outcome;
+		}
+	/* the automatic opening message (exp 18) is not shown as if the user had written it: recognized by its
+	   first words (its text depends on the result of the query, which can change during the dialogue) */
 	$you = trim(o2val('prg§_§var','feedback'));
-	$shown .= ($you === jxnlq_teach_exp_18() ? '' : '[You] ' . $you . "\n") . '[LLM] ' . $answer;
+	$shown .= (strpos($you, '[The user has just opened this dialogue') === 0 ? '' : '[You] ' . $you . "\n") . '[LLM] ' . $answer;
 return ($shown);
 	} //|o2_fine_exp|
 
@@ -209,11 +360,13 @@ function jxnlq_teach_exp_6() {
 	   Result: the text of the dialogue with a line that says what happened. */
 	$shown  = o2val('prg§_§var','dialog');
 	$entry  = trim(preg_replace('/^```[a-z]*\\s*$/m', '', o2val('prg§_§var','answer')));
+	/* the lines for the user (summary, passed, failed: see the instructions in exp 1) are not saved */
+	$entry  = trim(preg_replace('/^(summary|passed|failed):.*$\\R?/m', '', $entry));
 	$file   = $_SESSION['o2_app']->dir_data . 'jxnlq_concepts_local';
 	$note   = '';
 	/* the name of the concept is the first word after "concept:" */
 	if (!preg_match('/^concept:\\s*(\\S+)/', $entry, $m)) {
-		$note = '[Nothing saved: the last answer of the LLM is not an entry (it does not start with "concept:").]';
+		$note = '[Nothing saved: the last answer of Whiz is not an entry (it does not start with "concept:").]';
 		}
 	else {
 		$name   = $m[1];
@@ -268,6 +421,7 @@ function jxnlq_teach_exp_9() {
 	o2form_maximize('main');
 return (true);
 	} //|o2_fine_exp|
+
 function jxnlq_teach_exp_10() {
 	/* True if the answer of the LLM can be added to the conversation: there was something to teach about
 	   (as exp 4) and the LLM did not give an error. */
@@ -281,7 +435,7 @@ return ($_SESSION['o2_app']->ai_caller);
 
 function jxnlq_teach_exp_12() {
 	
-return ("No AI caller program is set: the parameter ai_caller of the application ini is empty.");
+return ("Whiz is not set up: the parameter ai_caller of the application ini is empty.");
 	} //|o2_fine_exp|
 
 function jxnlq_teach_exp_13() {
@@ -300,11 +454,12 @@ return ('');
 	} //|o2_fine_exp|
 
 function jxnlq_teach_exp_16() {
-	/* "Save entry" is enabled only when the last answer of the LLM is an entry (it starts with "concept:",
+	/* "Save entry" is enabled only when the last answer of the LLM is an entry that PASSED the automatic
+	   test (action test_concept, variable test_ok, 2026-12-14 T114) and (it starts with "concept:",
 	   after the same clean-up of code fences as in exp 3 and 6). The control depends on the variable answer,
 	   so it follows every answer; jxnlq_llm gives an empty answer when it fails, so after an error it is disabled. */
 	$entry = trim(preg_replace('/^```[a-z]*\\s*$/m', '', o2val('prg§_§var','answer')));
-return (strpos($entry, 'concept:') === 0);
+return (strpos($entry, 'concept:') === 0 && o2val('prg§_§var','test_ok'));
 	} //|o2_fine_exp|
 
 function jxnlq_teach_exp_17() {
@@ -315,13 +470,451 @@ return (strpos(o2val('prg§_§var','dialog'), '[Entry NOT saved') === false);
 	} //|o2_fine_exp|
 
 function jxnlq_teach_exp_18() {
-	/* Automatic first message when the dialogue opens with no query (no table was found): the LLM speaks
-	   first. It is sent as the message of the user but not shown (exp 3). */
-return ('[The user has just opened this dialogue. Tell him in one short sentence that the application did not understand his question, then ask ONE precise question about ONE word or expression of the question that you think the application does not know, for example: what do you mean by "X"? Pick the most likely one first; ask about the next one only after he has answered. Never ask him which word is the problem.]');
+	/* Automatic first message: the LLM ALWAYS speaks first, so that the user never faces an empty
+	   dialogue and is guided from the start (Tommaso, 2026-12-15). It is sent as the message of the
+	   user but not shown (exp 3, exp 21 recognize it by its first words). Three texts, by the way of
+	   working (variable mode):
+	   - "query": the query ran and its result is already on the right (start, steps 3-4): the LLM is
+	     given the number of rows and the first 5 rows (or the error), says in one sentence what was
+	     found and asks what does not convince the user;
+	   - "no_query": the tables were found but the AI could not write the query;
+	   - "no_table": no table was found for the question.
+	   In every case this opening question does NOT count in the limit of three questions of the
+	   instructions (exp 1). The dialogue shows only **bold** (exp 42), no other markdown. */
+	$mode = o2val('prg§_§var','mode');
+	if ($mode === 'query') {
+		$rows  = o2val('prg§_§var','test_rows');
+		$rows  = (is_array($rows) ? $rows : array());
+		$error = trim(o2val('prg§_§var','test_error'));
+		/* the first 5 rows, one per line, as field=value pairs: only for the LLM, never shown */
+		$sample = '';
+		foreach (array_slice($rows, 0, 5) as $row) {
+			$pairs = array();
+			foreach ($row as $field => $value) {
+				$pairs[] = $field . '=' . $value;
+				}
+			$sample .= "\n" . implode('; ', $pairs);
+			}
+		if ($error !== '') {
+			$found = 'The query you wrote ended with an ERROR: ' . $error;
+			}
+		elseif (count($rows) == 0) {
+			$found = 'The query you wrote returned NO rows.';
+			}
+		else {
+			$found = 'The query you wrote returned ' . count($rows) . ' rows; the first ones:' . $sample;
+			}
+		$first = '[The user has just opened this dialogue from the result of his question, which he sees on the right. ' .
+		         $found . "\n" .
+		         'Tell him in ONE short sentence what was found, in application terms (never table or field names): ' .
+		         'the number of rows and, if useful, the main value. Then ask ONE short question with concrete choices ' .
+		         'about what does not convince him. Examples in Italian: with rows "Ho trovato **1 riga**: **118 grammi**. Cosa ' .
+		         'non ti torna: il numero, il dettaglio (per esempio per pianta) o manca qualcosa?"; with no rows "Non ' .
+		         'ho trovato **nessuna riga**. Ti aspettavi dei risultati? Oppure dimmi cosa intendi per X.", where X is the ' .
+		         'word of the question that you think was not understood.';
+		}
+	elseif ($mode === 'no_query') {
+		$first = '[The user has just opened this dialogue. Tell him in one or two short sentences why no query could be written, in application terms (no table or field names), then ask ONE precise question about what is missing. If a concept already defined asks for information that is not in the application, say so and ask how he sees that information in the application.';
+		}
+	else {
+		$first = '[The user has just opened this dialogue. Tell him in one short sentence that the application did not understand his question, then ask ONE precise question about ONE word or expression of the question that you think the application does not know, for example: what do you mean by "X"? Pick the most likely one first; ask about the next one only after he has answered. Never ask him which word is the problem.';
+		}
+	/* common to the three ways of working */
+	$first .= ' This opening question does NOT count in the limit of three questions. Write plain text: the only markup allowed is **bold**, for the numbers found.]';
+return ($first);
 	} //|o2_fine_exp|
+
 function jxnlq_teach_exp_19() {
-	/* True if the LLM must speak first: no query (parameter 3 empty), there is a question, the conversation
-	   has not started and the AI caller program is set. */
-return (trim(o2par(3)) === '' && trim(o2par(2)) !== '' && o2val('prg§_§var','conversation') === '' && $_SESSION['o2_app']->ai_caller !== false);
+	/* True if the LLM must speak first: ALWAYS at the opening, in every way of working, also when a
+	   query was written (Tommaso, 2026-12-15: never an empty dialogue): there is a question, the
+	   conversation has not started and the AI caller program is set. */
+return (trim(o2par(2)) !== '' && o2val('prg§_§var','conversation') === '' && $_SESSION['o2_app']->ai_caller !== false);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_20() {
+	/* Way of working of the dialogue, from parameter 3:
+	   - empty: "no_table" (no table was found for the question, the AI was not called);
+	   - a query: "query" (the user corrects its result);
+	   - a text without a query: "no_query" (the AI answered only with its reasons in comment lines).
+	   The text is cleaned as jxnlq_test does with the answer of the AI: first regex, the lines of a code
+	   block fence (three backticks and an optional language name) are removed; second regex, the comment
+	   lines (spaces, two hyphens, anything) are removed. What is left is a query if it starts with the
+	   word SELECT (third regex, any case). */
+	$param = trim(o2par(3));
+	$clean = preg_replace('/^```[a-z]*\s*$/m', '', $param);
+	$clean = trim(preg_replace('/^\s*--.*$/m', '', $clean));
+	$mode  = 'no_query';
+	if ($param === '') {
+		$mode = 'no_table';
+		}
+	elseif (preg_match('/^SELECT\b/i', $clean) === 1) {
+		$mode = 'query';
+		}
+return ($mode);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_21() {
+	/* Tables found by the words of the user in the field names of the WHOLE structure of the application
+	   (file jxnlq_structure). The LLM sees only the tables of the prompt of the question: when the user
+	   says where he sees an information ("in the field stato morosita"), the table that holds it may be
+	   missing. The search is made here, without the LLM, so the size of the structure does not matter;
+	   only the tables found are added to the conversation (about 3 KB each).
+	   - Text searched: the message of the user (not the automatic opening message of expression 18)
+	     and, at the first turn, the question.
+	   - Words: lowercase, without accents, letters and digits. A word counts if it has at least 4
+	     letters; two consecutive words (at least 3 letters each) count as a pair, joined by an
+	     underscore like the field names (stato morosita gives stato_morosita).
+	   - Match: a pair matches a field whose name contains it; a word matches a field if a part of the
+	     name (the pieces between underscores) begins with the word (morosi finds stato_morosita), or
+	     the word begins with a part of at least 5 letters (morosita finds morosi_xxx).
+	   - Rarity: a word or a pair is used only if its fields are in 1 to 5 tables; a word found in
+	     more tables is generic ("stato", "cliente") and is ignored. Tables already described in the
+	     conversation are not added again. At most 30 tables, the rarest words first.
+	   - Not in the way "no_table": there the instructions say that no table is described.
+	   Result: a section of the conversation with the blocks of the tables found, or an empty text. */
+	$more = '';
+	$mode = o2val('prg§_§var','mode');
+	$file = $_SESSION['o2_app']->dir_data . 'jxnlq_structure';
+	if ($mode !== 'no_table' && is_file($file)) {
+		/* ____ the text to search, brought to UTF-8, lowercase, without accents ___ */
+		$text = trim(o2val('prg§_§var','feedback'));
+		/* the automatic opening message (exp 18) is not a text of the user: recognized by its first words */
+		if (strpos($text, '[The user has just opened this dialogue') === 0) {
+			$text = '';
+			}
+		if (o2val('prg§_§var','conversation') === '') {
+			$text .= ' ' . o2par(2);
+			}
+		$accents = array("\xC3\xA0" => 'a', "\xC3\x80" => 'a', "\xC3\xA8" => 'e', "\xC3\x88" => 'e',
+		                 "\xC3\xA9" => 'e', "\xC3\x89" => 'e', "\xC3\xAC" => 'i', "\xC3\x8C" => 'i',
+		                 "\xC3\xB2" => 'o', "\xC3\x92" => 'o', "\xC3\xB9" => 'u', "\xC3\x99" => 'u');
+		$text = strtolower(strtr(jx_encode($text, 'utf-8'), $accents));
+		/* regex: every run of lowercase letters and digits is a word */
+		preg_match_all('/[a-z0-9]+/', $text, $found);
+		$words = $found[0];
+
+		/* ____ the words and the pairs to search ___ */
+		$searched = array();
+		$n_words  = count($words);
+		for ($k = 0; $k < $n_words; $k++) {
+			if (strlen($words[$k]) >= 4) {
+				$searched[$words[$k]] = false;
+				}
+			if ($k + 1 < $n_words && strlen($words[$k]) >= 3 && strlen($words[$k + 1]) >= 3) {
+				$searched[$words[$k] . '_' . $words[$k + 1]] = true;
+				}
+			}
+
+		/* ____ the blocks of the tables and the names of their fields ___ */
+		$blocks = array();
+		$fields = array();
+		$table  = '';
+		foreach (file($file, FILE_IGNORE_NEW_LINES) as $line) {
+			/* regex: header line of a table, a name followed by two spaces and pk( or uk( or topics(;
+			   group 1 = the name of the table */
+			if (preg_match('/^([a-z0-9_]+)  (pk|uk|topics)\(/', $line, $m)) {
+				$table          = $m[1];
+				$blocks[$table] = $line;
+				$fields[$table] = array();
+				}
+			/* regex: a field line, two spaces then the name of the field; group 1 = the name */
+			elseif ($table !== '' && preg_match('/^  ([A-Za-z0-9_]+)/', $line, $m)) {
+				$blocks[$table]  .= "\n" . $line;
+				$fields[$table][] = strtolower($m[1]);
+				}
+			}
+
+		/* ____ for each word or pair, the tables that have a matching field ___ */
+		$rare = array();
+		foreach ($searched as $word => $is_pair) {
+			$hits = array();
+			foreach ($fields as $table => $names) {
+				foreach ($names as $name) {
+					$match = false;
+					if ($is_pair) {
+						$match = (strpos($name, $word) !== false);
+						}
+					else {
+						foreach (explode('_', $name) as $part) {
+							if (strpos($part, $word) === 0 || (strlen($part) >= 5 && strpos($word, $part) === 0)) {
+								$match = true;
+								}
+							}
+						}
+					if ($match) {
+						$hits[$table] = true;
+						break;
+						}
+					}
+				}
+			if (count($hits) >= 1 && count($hits) <= 5) {
+				$rare[$word] = array_keys($hits);
+				}
+			}
+
+		/* ____ the tables to add: rarest words first, not already in the conversation, at most 30 ___ */
+		/* number of tables of each word, lowest first (asort keeps the words as keys) */
+		$order = array();
+		foreach ($rare as $word => $tables) {
+			$order[$word] = count($tables);
+			}
+		asort($order);
+		$known = o2val('prg§_§var','conversation') . "\n" . o2par(1) . "\n";
+		$added = array();
+		foreach ($order as $word => $how_many) {
+			foreach ($rare[$word] as $table) {
+				$already = (strpos($known, "\n" . $table . '  ') !== false);
+				if (!$already && !isset($added[$table]) && count($added) < 30) {
+					$added[$table] = $blocks[$table];
+					}
+				}
+			}
+		if (count($added) > 0) {
+			$more = "\n\n## Other tables of the application whose fields match the words of the user"
+			      . " (not described before)\n" . implode("\n", $added);
+			}
+		}
+return ($more);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_22() {
+	/* True when there is something to test: the last answer of the LLM is an entry (it starts with "concept:",
+	   after the same clean-up of code fences as in exp 16) or a question rewritten (exp 43), and the LLM
+	   gave no error. */
+	$entry = trim(preg_replace('/^```[a-z]*\\s*$/m', '', o2val('prg§_§var','answer')));
+	$go    = (o2zero('prg§_§var','llm_error') && (strpos($entry, 'concept:') === 0 || o2exp(43)));
+return ($go);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_23() {
+	/* The entry to test: the last answer of the LLM without the lines of a code fence and the lines for the user.
+	   Empty when the answer is a question rewritten (exp 43): there is no concept to try. */
+	$entry = trim(preg_replace('/^```[a-z]*\\s*$/m', '', o2val('prg§_§var','answer')));
+	/* the lines for the user (summary, passed, failed) are not part of the concept */
+	$entry = trim(preg_replace('/^(summary|passed|failed):.*$\\R?/m', '', $entry));
+	if (o2exp(43)) {
+		$entry = '';
+		}
+return ($entry);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_24() {
+	/* Parameter 1 of jxnlq_prompt: the question of the user, or the question rewritten by the LLM (exp 43). */
+	$question = o2par(2);
+	/* regex: the line that starts with "question:"; group 1 = its text */
+	if (o2exp(43) && preg_match('/^question:[ \\t]*(\\S.*)$/m', o2val('prg§_§var','answer'), $mq)) {
+		$question = trim($mq[1]);
+		}
+return ($question);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_25() {
+	/* True when the candidate became active (or there is none: question rewritten) and a prompt was built, and the AI caller is set:
+	   then the AI is asked for the query, as jxnlq_test does. */
+return ((o2exp(22) && (o2val('prg§_§var','cand_used') || o2exp(43)) && !o2zero('prg§_§var','cand_prompt') && $_SESSION['o2_app']->ai_caller !== false));
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_26() {
+	/* The query written by the AI with the candidate, cleaned as in jxnlq_test exp 5: the lines of a
+	   code fence and the comment lines (starting with two hyphens) are removed. */
+	$q = trim(o2val('prg§_§var','test_raw'));
+	$q = preg_replace('/^```[a-z]*\\s*$/m', '', $q);
+	$q = trim(preg_replace('/^\\s*--.*$/m', '', $q));
+return ($q);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_27() {
+	/* Arms parameter 5 of jxsql_get_dataset (HTML wanted): a value NOT empty and NOT true (see the notes
+	   of jxsql_get_dataset). It also clears the result shown on the right until the new one arrives. */
+return (array(1));
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_28() {
+	/* True when there is a query to run (the test went on so far). */
+return ((o2exp(22) && !o2zero('prg§_§var','test_jxsql')));
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_29() {
+	/* The test PASSED: the candidate was active (or there is none: question rewritten), the AI wrote a query with it and the query ran without
+	   errors (zero rows is fine: the user judges the result on the right). */
+return (((o2val('prg§_§var','cand_used') || o2exp(43)) && o2zero('prg§_§var','test_llm_error') && !o2zero('prg§_§var','test_jxsql') && o2zero('prg§_§var','test_error')));
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_30() {
+	/* Why the test failed, for the LLM (empty when it passed). One reason, the first that applies. */
+	$note = '';
+	if (!o2val('prg§_§var','test_ok')) {
+		if (!o2val('prg§_§var','cand_used') && !o2exp(43)) {
+			$note = 'it was NOT USED at all: its words do not appear in the question of the user (or a '
+			      . 'more specific concept was chosen instead). Its words must contain the words that the '
+			      . 'user wrote in the question.';
+			}
+		elseif (o2zero('prg§_§var','cand_prompt')) {
+			$note = 'even with it no table of the application was found for the question: its topics do '
+			      . 'not identify the tables where the data is.';
+			}
+		elseif (!o2zero('prg§_§var','test_llm_error')) {
+			$note = 'Whiz could not be called to write the query (' . o2val('prg§_§var','test_llm_error') . ').';
+			}
+		elseif (o2zero('prg§_§var','test_jxsql')) {
+			$note = 'with it Whiz could NOT write a query. Whiz said: '
+			      . substr(trim(o2val('prg§_§var','test_raw')), 0, 1500);
+			}
+		else {
+			$note = 'the query written with it FAILED: ' . o2val('prg§_§var','test_error');
+			}
+		}
+return ($note);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_31() {
+	/* True when an entry was tested and the test failed: the LLM must speak first (action after_test). */
+return ((o2exp(22) && !o2val('prg§_§var','test_ok') && $_SESSION['o2_app']->ai_caller !== false));
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_32() {
+	/* The conversation with an automatic message about the failed test, written as a turn of the user
+	   but NOT shown in the dialogue: the LLM must guide the user (Tommaso, 2026-12-14, T114 point 4). */
+	$what = (o2exp(43) ? 'The question you rewrote was tried' : 'The entry you wrote was tried on the question of the user');
+	$conv = o2val('prg§_§var','conversation')
+	      . "\n\nUSER: [AUTOMATIC TEST, not written by the user] " . $what
+	      . " and it was DISCARDED, because " . o2val('prg§_§var','test_note')
+	      . "\nNow speak to the user first. Say plainly that it was discarded and why, in "
+	      . "application terms (never table or field names). Point to the precise thing that is missing or "
+	      . "wrong. Ask ONE question with concrete choices in business words, so that he does not repeat "
+	      . "what he already said. Do not write a new entry now. The count of at most three questions "
+	      . "starts again from zero.";
+return ($conv);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_33() {
+	/* The dialogue with the message of the LLM after a failed test. */
+	$shown = o2val('prg§_§var','dialog');
+	$err   = o2val('prg§_§var','llm_error');
+	$text  = ($err !== '' ? '(no answer) ' . $err : trim(o2val('prg§_§var','answer')));
+	$shown .= "\n\n[LLM] " . $text;
+return ($shown);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_34() {
+	/* Parameter 3 of jxnlq_prompt: the candidate entry. */
+return (o2val('prg§_§var','candidate'));
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_35() {
+	/* Parameter 1 of the AI caller for the test: the prompt built with the candidate. */
+return (o2val('prg§_§var','cand_prompt'));
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_36() {
+	/* Parameter 1 of jxsql_get_dataset: the query written with the candidate. */
+return (o2val('prg§_§var','test_jxsql'));
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_37() {
+	/* Code of the HTML area on the right: the result of the last test (or of the query received, at the
+	   opening). While the parameter is only armed (not yet a text) nothing is shown. */
+	$html = o2val('prg§_§var','test_html');
+	$code = (is_string($html) ? $html : '');
+return ($code);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_38() {
+	/* True when the LLM answered after a failed test (variable retry, set at the start of after_test:
+	   the answer has changed since, so exp 31 cannot be asked again): its answer goes into the conversation. */
+return ((o2val('prg§_§var','retry') && o2zero('prg§_§var','llm_error')));
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_39() {
+	/* True at the opening when a query was received (way of working "query"): its result is shown on
+	   the right at once (Tommaso, 2026-12-14). */
+return ((o2val('prg§_§var','mode') === 'query'));
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_40() {
+	/* Parameter 1 of jxsql_get_dataset at the opening: the query received. */
+return (o2par(3));
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_41() {
+	/* True when the last entry failed its test (set by step 1 of after_test). */
+return (o2val('prg§_§var','retry'));
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_42() {
+	/* The dialogue as a chat (Tommaso, 2026-12-14): the text of the variable dialog (exp 3, 6 and 33) is
+	   split into turns at the lines that start with [You] or [LLM]; each turn becomes a bubble (no speaker name), the user on
+	   the right (light blue), Whiz on the left (light orange, chosen by Tommaso). Text before the first turn and notes are shown centered.
+	   The text is escaped (a < in a query must not break the page) and its line breaks are kept. In the turns of
+	   Whiz a text between two pairs of asterisks is shown in bold (Tommaso, 2026-12-15); between three pairs, in bold italic: only the question rewritten (exp 3, Tommaso, 2026-12-16).
+	   The last message is always in view with no JavaScript: the outer box is a flex column in REVERSE
+	   order, which a browser opens scrolled to the end; the inner box keeps the turns in their order. */
+	$text  = str_replace("\r", '', o2val('prg§_§var','dialog'));
+	$parts = preg_split('/^\[(You|LLM)\] /m', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+	$html  = '';
+	/* parts[0] is the text before the first turn, then pairs: who, what */
+	if (trim($parts[0]) !== '') {
+		$html .= '<div class="n">' . nl2br(htmlspecialchars(trim($parts[0]))) . '</div>';
+		}
+	for ($i = 1; $i < count($parts) - 1; $i += 2) {
+		$who  = ($parts[$i] === 'You' ? 'u' : 'w');
+		$what = trim($parts[$i + 1]);
+		/* notes of the program at the end of a turn (lines in square brackets) are shown apart */
+		$note = '';
+		if (preg_match('/\n\n(\[[^\n]*\])$/', $what, $mn)) {
+			$note = $mn[1];
+			$what = trim(substr($what, 0, -strlen($mn[0])));
+			}
+		/* a turn of Whiz with an entry starts with the marker of exp 3: it becomes a band on top of the bubble,
+		   green with a cross for a new concept, yellow with a pencil for an update. No speaker name is shown:
+		   the colour and the side already say who speaks (Tommaso, 2026-12-14). */
+		$band = '';
+		if ($who === 'w' && preg_match('/^\[(\+|~)concept: ([^\]\n]*)\]\n/', $what, $mk)) {
+			$band = '<div class="' . ($mk[1] === '+' ? 'bn' : 'bu') . '">' . ($mk[1] === '+' ? '&#10010; ' : '&#9998; ') .
+			        htmlspecialchars($mk[2]) . '</div>';
+			$what = trim(substr($what, strlen($mk[0])));
+			}
+		$text_html = nl2br(htmlspecialchars($what));
+		if ($who === 'w') {
+			/* regex: three asterisks, a text on one line (group 1, the shortest), three asterisks. It comes
+			   before the next one, which would take two of the three asterisks */
+			$text_html = preg_replace('~\*\*\*([^\n]+?)\*\*\*~', '<b><i>$1</i></b>', $text_html);
+			/* regex: two asterisks, a text without asterisks on one line (group 1), two asterisks */
+			$text_html = preg_replace('~\*\*([^*\n]+)\*\*~', '<b>$1</b>', $text_html);
+			}
+		$html .= '<div class="' . $who . '">' . $band . $text_html . '</div>';
+		if ($note !== '') {
+			$html .= '<div class="n">' . htmlspecialchars($note) . '</div>';
+			}
+		}
+	$style = '<style>' .
+	         '.jxchat{height:100%;overflow:auto;display:flex;flex-direction:column-reverse;' .
+	                 'background:#f4f6f8;font:13px/1.45 sans-serif;box-sizing:border-box;padding:6px}' .
+	         '.jxchat .t{display:flex;flex-direction:column}' .
+	         '.jxchat .u,.jxchat .w{max-width:80%;margin:4px 0;padding:6px 10px;border-radius:12px;' .
+	                 'white-space:normal;word-wrap:break-word}' .
+	         '.jxchat .u{align-self:flex-end;background:#d6e8ff;border-bottom-right-radius:3px}' .
+	         '.jxchat .w{align-self:flex-start;background:#ffe1d0;border:1px solid #f5c4a8;border-bottom-left-radius:3px}' .
+	         '.jxchat .bn,.jxchat .bu{margin:-6px -10px 6px;padding:4px 10px;border-radius:12px 12px 0 0;' .
+	                 'font-weight:bold;font-size:12px}' .
+	         '.jxchat .bn{background:#c9efcf;color:#1d6b2c}' .
+	         '.jxchat .bu{background:#ffe9a8;color:#7a5a00}' .
+	         '.jxchat .n{align-self:center;font-size:11px;color:#6b7680;margin:4px 0;text-align:center}' .
+	         '</style>';
+	$code = $style . '<div class="jxchat"><div class="t">' . $html . '</div></div>';
+return ($code);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_43() {
+	/* True when the last answer of the LLM is the question of the user rewritten (it starts with "question:", after
+	   the same clean-up of code fences as in exp 16): the words were clear, only the form of the answer was
+	   misread, so there is no concept to write (Tommaso, 2026-12-15). */
+	$answer = trim(preg_replace('/^```[a-z]*\\s*$/m', '', o2val('prg§_§var','answer')));
+return (strpos($answer, 'question:') === 0);
+	} //|o2_fine_exp|
+
+function jxnlq_teach_exp_9998() {
+	
+return (true);
 	} //|o2_fine_exp|
 ?>

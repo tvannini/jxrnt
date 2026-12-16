@@ -1,0 +1,386 @@
+<?php
+
+function jxsql_get_dataset§§prg§_§var_def($task_prg§_§var) {
+	$task_prg§_§var->righe_vis = 1;
+	$task_prg§_§var->definisci("db_id", "_o2alpha");
+	$task_prg§_§var->definisci("error", "_o2text");
+	$task_prg§_§var->definisci("fetched", "_o2structure");
+	$task_prg§_§var->definisci("html", "_o2structure");
+	$task_prg§_§var->definisci("jxsql", "_o2text");
+	$task_prg§_§var->definisci("max_rows", "_o2number");
+	$task_prg§_§var->definisci("more", "_o2logical");
+	$task_prg§_§var->definisci("native", "_o2text");
+	$task_prg§_§var->definisci("rows", "_o2structure");
+		}
+
+function jxsql_get_dataset§§do_act($o2exe) {
+	$o2exe->s(1) && True && o2act::set("prg§_§var", "jxsql", jxsql_get_dataset_exp_1()) && $o2exe->e();
+	$o2exe->s(2) && True && o2act::set("prg§_§var", "db_id", jxsql_get_dataset_exp_2()) && $o2exe->e();
+	$o2exe->s(3) && True && o2act::set("prg§_§var", "error", jxsql_get_dataset_exp_3()) && $o2exe->e();
+	$o2exe->s(4) && True && o2act::set("prg§_§var", "max_rows", jxsql_get_dataset_exp_4()) && $o2exe->e();
+	$o2exe->s(5) && (jxsql_get_dataset_exp_15() || $o2exe->e()) && o2act::set("prg§_§var", "native", jxsql_get_dataset_exp_5()) && $o2exe->e();
+	$o2exe->s(6) && (jxsql_get_dataset_exp_15() || $o2exe->e()) && o2act::set("prg§_§var", "error", jxsql_get_dataset_exp_6()) && $o2exe->e();
+	$o2exe->s(7) && (jxsql_get_dataset_exp_15() || $o2exe->e()) && o2act::set("prg§_§var", "fetched", jxsql_get_dataset_exp_7()) && $o2exe->e();
+	$o2exe->s(8) && (jxsql_get_dataset_exp_15() || $o2exe->e()) && o2act::set("prg§_§var", "error", jxsql_get_dataset_exp_8()) && $o2exe->e();
+	$o2exe->s(9) && True && o2act::set("prg§_§var", "more", jxsql_get_dataset_exp_10()) && $o2exe->e();
+	$o2exe->s(10) && True && o2act::set("prg§_§var", "rows", jxsql_get_dataset_exp_9()) && $o2exe->e();
+	$o2exe->s(11) && True && o2act::ret(3, jxsql_get_dataset_exp_12()) && $o2exe->e();
+	$o2exe->s(12) && True && o2act::ret(4, jxsql_get_dataset_exp_13()) && $o2exe->e();
+	$o2exe->s(13) && (jxsql_get_dataset_exp_16() || $o2exe->e()) && o2act::set("prg§_§var", "html", jxsql_get_dataset_exp_11()) && $o2exe->e();
+	$o2exe->s(14) && (jxsql_get_dataset_exp_16() || $o2exe->e()) && o2act::ret(5, jxsql_get_dataset_exp_14()) && $o2exe->e();
+	} //|o2_fine_act|
+
+function jxsql_get_dataset_exp_1() {
+	/* The JXSQL query received (parameter 1), without spaces around it. */
+	$jxsql = trim(o2par(1));
+return ($jxsql);
+	} //|o2_fine_exp|
+
+function jxsql_get_dataset_exp_2() {
+	/* The database where the query is parsed and executed: the logical database of the FIRST
+	   table of the query. Tables are written as JXTAB(table) or JXTAB(table:alias).
+	   Regex: after "JXTAB(" (spaces allowed) group 1 takes the table name, i.e. everything up to
+	   the first colon, space or closing parenthesis.
+	   Empty when there is no table or the first one is unknown: expression 3 says why. */
+	$jxsql = o2val('prg§_§var','jxsql');
+	$db_id = '';
+	if (preg_match('/JXTAB\s*\(\s*([^:)\s]+)/i', $jxsql, $found)) {
+		$db = o2tab_db($found[1]);
+		if ($db !== false) {
+			$db_id = $db;
+			}
+		}
+return ($db_id);
+	} //|o2_fine_exp|
+
+function jxsql_get_dataset_exp_3() {
+	/* Checks before parsing; empty result = all fine.
+	   1. read only: one SELECT, no semicolon (so no second statement);
+	   2. every table written as JXTAB(...) is defined in the application (same regex as
+	      expression 2: group 1 = the table name);
+	   3. at least one table;
+	   4. all tables on the same server (a single connection runs the query). */
+	$jxsql   = o2val('prg§_§var','jxsql');
+	$error   = '';
+	$servers = array();
+	if (strtoupper(substr($jxsql, 0, 6)) != 'SELECT' || strpos($jxsql, ';') !== false) {
+		$error = 'Not run: only one SELECT statement is accepted (read only).';
+		}
+	if ($error == '') {
+		preg_match_all('/JXTAB\s*\(\s*([^:)\s]+)/i', $jxsql, $found);
+		foreach ($found[1] as $table) {
+			$db = o2tab_db($table);
+			if ($db === false) {
+				$error = 'Not run: table ' . $table . ' is not defined in the application.';
+				break;
+				}
+			$servers[o2db_server($db)] = true;
+			}
+		}
+	if ($error == '' && count($servers) == 0) {
+		$error = 'Not run: no table found in the query (JXTAB).';
+		}
+	if ($error == '' && count($servers) > 1) {
+		$error = 'Not run: the tables are on different servers ('
+		       . implode(', ', array_keys($servers)) . ').';
+		}
+return ($error);
+	} //|o2_fine_exp|
+
+function jxsql_get_dataset_exp_4() {
+	/* Maximum number of rows to read.
+	   Parameter 2 given (not zero): that number.
+	   Parameter 2 empty or 0: AUTOMATIC, the rows that fit in one data chunk of the server
+	   (chunk size of the server, 64 KB by default, divided by columns x 22 bytes), at least
+	   128 and at most 1000.
+	   The columns are counted on the SELECT list: the text after SELECT up to the word FROM
+	   outside parentheses and quotes; columns = commas outside parentheses and quotes + 1.
+	   A JXCOL(alias:*) in the list (all the columns of a table, unknown number) gives 128. */
+	$jxsql    = o2val('prg§_§var','jxsql');
+	$db_id    = o2val('prg§_§var','db_id');
+	$max_rows = 0;
+	if (!o2par_zero(2)) {
+		$max_rows = intval(o2par(2));
+		}
+	else {
+		/* chunk size of the server of the database, or the default of the runtime */
+		$chunk  = $GLOBALS['o2_runtime']->def_datachunk;
+		$server = ($db_id != '' ? o2db_server($db_id) : '');
+		if ($server != '' && isset($_SESSION['o2_app']->server[$server])) {
+			$chunk = $_SESSION['o2_app']->server[$server]->chunk_size;
+			}
+		/* SELECT list and its commas, read one character at a time */
+		$text   = substr($jxsql, 6);
+		$list   = '';
+		$depth  = 0;
+		$quoted = false;
+		$commas = 0;
+		$length = strlen($text);
+		for ($i = 0; $i < $length; $i++) {
+			$char = $text[$i];
+			/* the word FROM, with a space or line break on both sides, outside parentheses
+			   and quotes, ends the list */
+			$at_from = (!$quoted && $depth == 0 && preg_match('/^\sFROM\s/i', substr($text, $i, 6)));
+			if ($at_from) {
+				break;
+				}
+			if ($char == "'") {
+				$quoted = !$quoted;
+				}
+			elseif (!$quoted && $char == '(') {
+				$depth++;
+				}
+			elseif (!$quoted && $char == ')') {
+				$depth--;
+				}
+			elseif (!$quoted && $depth == 0 && $char == ',') {
+				$commas++;
+				}
+			$list .= $char;
+			}
+		$columns = $commas + 1;
+		/* Regex: JXCOL( alias : * ) with any spaces = all the columns of a table */
+		if (preg_match('/JXCOL\s*\([^)]*:\s*\*\s*\)/i', $list)) {
+			$max_rows = 128;
+			}
+		else {
+			$max_rows = intval(floor($chunk / ($columns * 22)));
+			$max_rows = max(128, min(1000, $max_rows));
+			}
+		}
+return ($max_rows);
+	} //|o2_fine_exp|
+
+function jxsql_get_dataset_exp_5() {
+	/* The query parsed by the runtime (jxsql) into the SQL of the engine of the database.
+	   The parser marks its own problems in the SQL it gives back: --WRONG-COL-NAME-- for a
+	   wrong field or alias, --PARSE_ERROR-- for a wrong JXSQL call. An exception of the
+	   parser is turned into the same --PARSE_ERROR-- marker followed by its message, so that
+	   expression 6 handles all the problems of the parsing in one place. */
+	$native = '';
+	try {
+		$native = trim(jxsql(o2val('prg§_§var','db_id'), o2val('prg§_§var','jxsql')));
+		}
+	catch (Exception $e) {
+		$native = '--PARSE_ERROR-- ' . strip_tags($e->getMessage());
+		}
+return ($native);
+	} //|o2_fine_exp|
+
+function jxsql_get_dataset_exp_6() {
+	/* Errors marked by the parser in the native SQL; empty result = all fine.
+	   --WRONG-COL-NAME--: the JXSQL is read again to say WHICH name is wrong. The tables are
+	   JXTAB(table) or JXTAB(table:alias) (regex: group 1 = table, group 2 = alias, optional;
+	   without alias the table name is the alias); the fields are JXCOL(alias:field) (regex:
+	   group 1 = alias, group 2 = field). Each field is looked up in the table of its alias
+	   with o2field_name; JXCOL(alias:*) is not checked.
+	   --PARSE_ERROR--: the text of the error and the native SQL. */
+	$jxsql  = o2val('prg§_§var','jxsql');
+	$native = o2val('prg§_§var','native');
+	$error  = '';
+	if (strpos($native, '--WRONG-COL-NAME--') !== false) {
+		/* alias => table */
+		$aliases = array();
+		preg_match_all('/JXTAB\s*\(\s*([^:)\s]+)\s*(?::\s*([^)\s]+))?\s*\)/i',
+		               $jxsql, $tables, PREG_SET_ORDER);
+		foreach ($tables as $table) {
+			$table_name = $table[1];
+			$alias      = (isset($table[2]) && $table[2] != '' ? $table[2] : $table_name);
+			$aliases[$alias] = $table_name;
+			}
+		/* one line for each wrong name */
+		$wrong = array();
+		preg_match_all('/JXCOL\s*\(\s*([^:)\s]+)\s*:\s*([^)\s]+)\s*\)/i',
+		               $jxsql, $columns, PREG_SET_ORDER);
+		foreach ($columns as $column) {
+			$alias = $column[1];
+			$field = $column[2];
+			if ($field == '*') {
+				continue;
+				}
+			if (!isset($aliases[$alias])) {
+				$wrong[] = 'Unknown alias ' . $alias . ' (in JXCOL(' . $alias . ':' . $field . '))';
+				}
+			elseif (o2field_name($aliases[$alias], $field) === false) {
+				$wrong[] = 'Unknown field ' . $field . ' in table ' . $aliases[$alias]
+				         . ' (alias ' . $alias . ')';
+				}
+			}
+		$wrong = array_unique($wrong);
+		if (count($wrong) > 0) {
+			$error = implode("\n", $wrong);
+			}
+		else {
+			$error = "The parser found a wrong name.\n\nNative SQL:\n" . $native;
+			}
+		}
+	elseif (strpos($native, '--PARSE_ERROR--') !== false) {
+		$error = "Parsing error.\n\nNative SQL:\n" . $native;
+		}
+return ($error);
+	} //|o2_fine_exp|
+
+function jxsql_get_dataset_exp_7() {
+	/* Execution of the query: the native SQL is used as a sub-select by o2_gateway::recordset,
+	   which applies the row limit with the syntax of each engine (LIMIT, TOP, FETCH FIRST).
+	   One row more than the maximum is read, to know if there are others (expression 10).
+	   NOTE: the ORDER BY of the query ends up inside the sub-select: MSSQL refuses it
+	   without OFFSET 0 ROWS (R33).
+	   Result: array('rows' => rows read, 'error' => text of an execution error or empty,
+	   'seconds' => time of the execution). Database and owner are not used: the table is a
+	   sub-select. */
+	$server  = o2db_server(o2val('prg§_§var','db_id'));
+	$limit   = o2val('prg§_§var','max_rows') + 1;
+	$fetched = array('rows' => array(), 'error' => '', 'seconds' => 0);
+	$start   = microtime(true);
+	try {
+		$rows = o2_gateway::recordset(o2dbs_engine($server),
+		                              o2dbs_name($server),
+		                              o2dbs_user($server),
+		                              o2dbs_password($server),
+		                              '',
+		                              '',
+		                              '(' . o2val('prg§_§var','native') . ')',
+		                              'q',
+		                              '*',
+		                              '',
+		                              '',
+		                              $limit);
+		$fetched['rows'] = (is_array($rows) ? $rows : array());
+		}
+	catch (Exception $e) {
+		$fetched['error'] = 'Execution error: ' . strip_tags($e->getMessage());
+		}
+	$fetched['seconds'] = round(microtime(true) - $start, 2);
+return ($fetched);
+	} //|o2_fine_exp|
+
+function jxsql_get_dataset_exp_8() {
+	/* Execution error (from expression 7), followed by the native SQL; empty = all fine. */
+	$fetched = o2val('prg§_§var','fetched');
+	$error   = '';
+	if ($fetched['error'] != '') {
+		$error = $fetched['error'] . "\n\nNative SQL:\n" . o2val('prg§_§var','native');
+		}
+return ($error);
+	} //|o2_fine_exp|
+
+function jxsql_get_dataset_exp_9() {
+	/* Rows given back in parameter 3: at most max_rows (expression 7 read one more);
+	   none when there is an error. Each row is an array column name => value. */
+	$fetched = o2val('prg§_§var','fetched');
+	$rows    = array();
+	if (o2zero('prg§_§var','error') && isset($fetched['rows'])) {
+		$rows = array_slice($fetched['rows'], 0, o2val('prg§_§var','max_rows'));
+		}
+return ($rows);
+	} //|o2_fine_exp|
+
+function jxsql_get_dataset_exp_10() {
+	/* True when the query has more rows than max_rows (one more was read). */
+	$fetched = o2val('prg§_§var','fetched');
+	$more    = (isset($fetched['rows']) && count($fetched['rows']) > o2val('prg§_§var','max_rows'));
+return ($more);
+	} //|o2_fine_exp|
+
+function jxsql_get_dataset_exp_11() {
+	/* The result as an HTML fragment for an HTML area control (parameter 5).
+	   It is NOT a whole document: no html/head/body, and every style rule starts with the
+	   class jxnlq of the wrapper (otherwise the rules would change the whole page of the
+	   application). Only HTML and CSS, no JavaScript: the rows stay in the order of the query, a
+	   different order is asked to the AI (Tommaso, 2026-12-16).
+	   The texts must be in the encoding of the application (jx_encode without
+	   the second parameter), which is also the one htmlspecialchars must know.
+	   With an error the fragment shows the error (so parameter 5 never comes back empty);
+	   otherwise: number of rows and time, the table, the native SQL below.
+	   Layout (Tommaso, 2026-12-15): the wrapper is a column as high as the HTML area: the
+	   line of the rows on top, the table in the middle takes all the space left and has its
+	   own scroll bar (the headings stay fixed), the native SQL stays at the bottom, always
+	   visible, at most a third of the height (beyond that it scrolls on its own), below a
+	   separator line with the class of the Janox line control (o2_ctrl_line), so it follows
+	   the style of the application. */
+	$error   = o2val('prg§_§var','error');
+	$rows    = o2val('prg§_§var','rows');
+	$fetched = o2val('prg§_§var','fetched');
+	$native  = o2val('prg§_§var','native');
+	$enc     = $_SESSION['o2_app']->chr_encoding;
+	$html    = <<<'TXT'
+<style>
+.jxnlq { width: 100%; height: 100%; overflow: hidden; margin: 0; padding: 10px; box-sizing: border-box; color: #404040; display: flex; flex-direction: column; }
+.jxnlq .grid { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.jxnlq .sql { flex: 0 0 auto; max-height: 33%; display: flex; flex-direction: column; min-height: 0; }
+.jxnlq .sql pre { flex: 1 1 auto; min-height: 0; overflow: auto; margin: 0; }
+.jxnlq .sql hr { flex: 0 0 auto; width: 100%; height: 1px; margin: 10px 0 5px 0; }
+.jxnlq, .jxnlq * { font-family: sans-serif; font-size: 12px; }
+.jxnlq table { border-collapse: collapse; }
+.jxnlq th { position: sticky; top: 0; background: #f2f2f2; border: 1px solid #bbbbbb; padding: 5px 10px; white-space: nowrap; }
+.jxnlq td { border: 1px solid #dddddd; padding: 3px 8px; white-space: nowrap; }
+.jxnlq tr:nth-child(even) td { background: #f9f9f9; }
+.jxnlq .info { margin: 5px 0; color: #606060; }
+.jxnlq .err { margin: 5px 0; color: #b00020; font-weight: bold; white-space: pre-wrap; overflow: auto; }
+.jxnlq pre { background: #f6f6f6; border: 1px solid #dddddd; padding: 10px; white-space: pre-wrap; }
+</style>
+<div class="jxnlq">
+TXT;
+	/* every text goes through jx_encode (to the encoding of the application) and htmlspecialchars */
+	$flags = ENT_QUOTES | ENT_SUBSTITUTE;
+	if ($error != '') {
+		$html .= '<div class="err">' . htmlspecialchars(jx_encode((string) $error), $flags, $enc)
+		       . "</div>\n";
+		}
+	elseif (count($rows) == 0) {
+		$html .= '<div class="info">No rows - ' . $fetched['seconds'] . " s</div>\n";
+		}
+	else {
+		$count = count($rows);
+		$more  = (o2val('prg§_§var','more') ? ' (first ' . $count . ', there are more)' : '');
+		$html .= '<div class="info">' . $count . ' rows' . $more . ' - ' . $fetched['seconds']
+		       . " s</div>\n";
+		/* the table in its own scrolling box (class grid), the native SQL in a box at the bottom */
+		$html .= '<div class="grid"><table><thead><tr>';
+		foreach (array_keys($rows[0]) as $column) {
+			$html .= '<th>' . htmlspecialchars(jx_encode((string) $column), $flags, $enc) . '</th>';
+			}
+		$html .= "</tr></thead>\n<tbody>\n";
+		foreach ($rows as $row) {
+			$html .= '<tr>';
+			foreach ($row as $value) {
+				$html .= '<td>' . htmlspecialchars(jx_encode((string) $value), $flags, $enc) . '</td>';
+				}
+			$html .= "</tr>\n";
+			}
+		$html .= "</tbody></table></div>\n";
+		$html .= '<div class="sql"><hr class="o2_ctrl_line"/><p class="info">Native SQL:</p><pre>'
+		       . htmlspecialchars(jx_encode((string) $native), $flags, $enc) . "</pre></div>\n";
+		}
+	$html .= '</div>';
+return ($html);
+	} //|o2_fine_exp|
+
+function jxsql_get_dataset_exp_12() {
+	/* Parameter 3: the rows */
+return (o2val('prg§_§var','rows'));
+	} //|o2_fine_exp|
+
+function jxsql_get_dataset_exp_13() {
+	/* Parameter 4: the error text, empty = all fine (also with 0 rows) */
+return (o2val('prg§_§var','error'));
+	} //|o2_fine_exp|
+
+function jxsql_get_dataset_exp_14() {
+	/* Parameter 5: the HTML fragment */
+return (o2val('prg§_§var','html'));
+	} //|o2_fine_exp|
+
+function jxsql_get_dataset_exp_15() {
+	/* Condition: no error so far */
+return (o2zero('prg§_§var','error'));
+	} //|o2_fine_exp|
+
+function jxsql_get_dataset_exp_16() {
+	/* Condition: the caller wants the HTML: parameter 5 entered NOT empty (for example
+	   true or array(1)); after the first call it holds the HTML, so it stays armed. */
+return (!o2par_zero(5));
+	} //|o2_fine_exp|
+
+?>
